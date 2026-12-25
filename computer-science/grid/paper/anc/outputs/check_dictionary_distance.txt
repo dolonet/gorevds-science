@@ -1,0 +1,5 @@
+(1,) functions: 4 dictionary size limits: 2
+(2,) functions: 16 dictionary size limits: 3
+(3,) functions: 256 dictionary size limits: 5
+(4,) functions: 65536 dictionary size limits: 9
+(2, 2) functions: 65536 dictionary size limits: 11

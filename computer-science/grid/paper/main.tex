@@ -1,0 +1,885 @@
+% !TEX program = pdflatex
+% v15.3
+\documentclass[11pt,a4paper]{article}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T2A,T1]{fontenc}
+\pdfmapline{=larm1095 SFRM1095 "T2AEncoding ReEncodeFont" <cm-super-t2a.enc <sfrm1095.pfb}
+\newcommand{\Rus}[1]{{\fontencoding{T2A}\fontfamily{cmr}\fontshape{n}\fontsize{10.95}{12}\selectfont #1}}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,xcolor}
+\usepackage[left=25mm,right=25mm,top=23mm,bottom=22mm]{geometry}
+\usepackage{tikz,needspace,etoolbox}
+\definecolor{ink}{HTML}{143449}
+\definecolor{teal}{HTML}{006553}
+\definecolor{mist}{HTML}{F3F7F6}
+\definecolor{gold}{HTML}{934917}
+\usepackage[unicode,colorlinks,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\hypersetup{bookmarksopen=true,bookmarksopenlevel=1,
+ pdftitle={Template Recovery and Translation Invariance on Finite Grids},pdfauthor={Dmitrii Gorev and Alexey Dolotov},
+ pdfkeywords={Boolean functions, template recovery, translations, mathematical morphology, enumeration}}
+\pagestyle{empty}
+\AddToHook{shipout/foreground}{%
+  \put(\dimexpr\paperwidth-12mm\relax,-.5\paperheight){%
+    \makebox[0pt]{\normalfont\small\color{ink!72}\thepage}}}
+\setlength{\parskip}{1.7pt plus .6pt minus .4pt}
+\setlength{\parindent}{1.25em}
+\setlength{\emergencystretch}{1.8em}
+\widowpenalty=10000 \clubpenalty=10000 \displaywidowpenalty=10000
+\allowdisplaybreaks[1]
+\raggedbottom
+\setcounter{secnumdepth}{1}
+\makeatletter
+\renewcommand\@seccntformat[1]{\csname the#1\endcsname\hspace{.75em}}
+\renewcommand\section{\@startsection{section}{1}{0pt}{-15pt plus -4pt minus -3pt}{6pt}{\normalfont\Large\bfseries\raggedright}}
+\renewcommand\subsection{\@startsection{subsection}{2}{0pt}{-11pt plus -3pt minus -2pt}{4pt}{\normalfont\large\bfseries\raggedright}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{0pt}{-9pt plus -2pt minus -1pt}{3pt}{\normalfont\normalsize\bfseries\raggedright}}
+\renewcommand{\maketitle}{%
+  \begingroup\centering
+  {\fontsize{21}{26}\selectfont\bfseries \@title\par}
+  \vspace{7pt}{\large\@author\par}
+  \vspace{2pt}{\small\@date\par}
+  \endgroup\vspace{9pt}}
+\renewcommand{\@makecaption}[2]{%
+ \vspace{4pt}\begingroup\small\setlength{\parindent}{0pt}%
+ \sbox\@tempboxa{\textbf{#1.}\enspace #2}%
+ \ifdim\wd\@tempboxa>\linewidth \textbf{#1.}\enspace #2\par
+ \else \hbox to\linewidth{\hfil\box\@tempboxa\hfil}\fi\endgroup}
+\makeatother
+\renewenvironment{abstract}{\small
+  \setlength{\leftskip}{4mm}\setlength{\rightskip}{4mm}
+  \setlength{\parskip}{2pt}\setlength{\parindent}{1.1em}
+  \noindent\textbf{Abstract.}\enspace\ignorespaces}{\par}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem*{stripprop}{Proposition 8a}
+\providecommand{\tightlist}{\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}}
+\providecommand{\passthrough}[1]{#1}
+\newcommand{\proofheading}[1]{\par\addvspace{4pt}\noindent\textit{#1}\enspace\ignorespaces}
+\newcommand{\topic}[1]{\par\addvspace{3pt}\noindent\textbf{#1}\enspace\ignorespaces}
+\BeforeBeginEnvironment{verbatim}{\par\begingroup\small}
+\AfterEndEnvironment{verbatim}{\endgroup}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{.88}
+\renewcommand{\bottomfraction}{.75}
+\renewcommand{\textfraction}{.12}
+\title{Template Recovery and\\Translation Invariance on Finite Grids}
+\author{\begin{tabular}[t]{@{}c@{\qquad}c@{}}Dmitrii Gorev & Alexey Dolotov\\[-2pt]
+& \small Yandex\end{tabular}}
+\date{25 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A binary template prescribes colours on a nonempty set of cells in a finite window without wraparound. For each image the search reports whether the template matches at any allowed position. The complete families of lightest and heaviest accepted images determine the normalized template and all allowed positions. The disjunctive normal form (DNF) with one term per allowed placement minimizes both the number of terms and the number of literal occurrences.
+
+A search admits a whole-figure dictionary exactly when it rejects the empty image and is invariant under every translation that keeps the black figure in the window. On a rectangle this holds precisely when the prescribed black cells form a nonempty set spanning the template's bounding box and the search allows every feasible position.
+
+Choose uniformly among distinct search functions on an \(N\times N\) square. The probability of representation tends to one. Among searches accepting a nonempty figure with at least two fitting positions it is asymptotic to \(2^{-N-1}\). Among searches allowing at least two template positions it again tends to one. On growing binary cubes the three limits are \(1,0,0\). We also give a finite bound for arbitrary windows.
+
+Given a DNF and an explicit list of cells, recognizing a single-template search or a whole-figure dictionary takes polynomial time if each term has at most two literals. Allowing three makes both problems coNP-complete. We formalized the main combinatorial results in Lean 4.
+\end{abstract}
+\par\smallskip
+{\small\noindent\textit{Keywords.}\enspace Boolean functions, template recovery, translations, mathematical morphology, enumeration.\par
+\noindent\textit{2020 Mathematics Subject Classification.}\enspace 06E30, 68R05, 68Q17.\par}
+
+
+\section{Introduction}\label{sec:1}
+
+Search a row for \(01\), with \(0\) white and \(1\) black. The search accepts \(010\) and rejects \(100\). Moving the black cell to the left edge leaves no room for its white neighbour. In a search for \(101\), the black cells enclose the white one. It accepts both \(1010\) and \(0101\). Whenever the black figure fits, so does the matching interval.
+
+We consider translations inside a finite window, without wraparound. A \emph{whole-figure dictionary} lists nonempty black figures and accepts all their fitting translates. Representability by such a dictionary means both translation invariance and rejection of the empty support. On a rectangle it has a simple test. The prescribed black cells must form a nonempty set reaching every face of the template's bounding box, and the search must allow every feasible position.
+
+How often does this happen? Choose uniformly among the distinct search functions on a \(16\times16\) square. A dictionary exists for \(99.39\%\) of them. Restrict the sample to searches that accept at least one black figure that fits in at least two different positions. The proportion drops to \(0.0007595\%\). Almost every search admitting a dictionary accepts only figures that fit in a single position. If we condition instead on at least two allowed \emph{template} positions, the proportion stays close to one (\hyperref[table:2]{Table~2}).
+
+Each image yields one bit. To recover the search we use the complete lists of accepted images of minimum and maximum weight. For \(1{*}10\) on six cells, where the asterisk leaves one cell free, the lightest accepted images have black pairs at \((1,3)\), \((2,4)\) and \((3,5)\). The heaviest each have one white cell, at \(4\), \(5\) or \(6\). Pairing the lists in order recovers all three placements (\hyperref[figure:2]{Figure~2}).
+
+Sections 2 and 3 prove recovery and the dictionary criterion. \hyperref[sec:4]{Section~4} compares the samples. Sections 5 and 6 give exact counts and limits. From the DNF and the list of cells we can construct a candidate for a single-template search in polynomial time or rule one out. Checking equivalence is the hard step (\hyperref[appendix-a.-recognition-and-dictionary-minimization]{Appendix~A}).
+
+\clearpage
+\topic{Related work.} The hit-or-miss transform in mathematical morphology \cite{r1,r2} returns a set of positions. In Heijmans \cite[Eq. (2.1)]{r7} a position belongs to the output if the foreground and background requirements both fit. Translation-invariant set operators admit representations by unions of these transforms \cite[Proposition 2.1]{r7}. Banon and Barrera \cite{r6} study minimal representations. Our detector tests whether that set of matches meets an arbitrary set of allowed positions in a finite window (\hyperref[figure:1]{Figure~1}). A local image operator \cite{r8} would retain one~bit~per~position.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1pt,y=-1pt,line cap=round,line join=round,
+ font=\small,text=ink,every node/.style={inner sep=1pt}]
+\node at (27,0) {\textbf{Template}};
+\draw[fill=teal!11,draw=ink!40,line width=.32pt] (0,22) rectangle ++(18,18) node[midway] {$\textcolor{teal}{1}$};
+\draw[fill=white,draw=ink!40,line width=.32pt] (18,22) rectangle ++(18,18) node[midway] {$\ast$};
+\draw[fill=mist,draw=ink!40,line width=.32pt] (36,22) rectangle ++(18,18) node[midway] {$0$};
+\draw[fill=white,draw=ink!40,line width=.32pt] (0,40) rectangle ++(18,18) node[midway] {$\ast$};
+\draw[fill=teal!11,draw=ink!40,line width=.32pt] (18,40) rectangle ++(18,18) node[midway] {$\textcolor{teal}{1}$};
+\draw[fill=white,draw=ink!40,line width=.32pt] (36,40) rectangle ++(18,18) node[midway] {$\ast$};
+\node at (160,0) {\textbf{Image}};
+\draw[fill=teal!11,draw=ink!40,line width=.32pt] (115,13) rectangle ++(18,18) node[midway] {$\textcolor{teal}{1}$};
+\draw[fill=teal!11,draw=ink!40,line width=.32pt] (133,13) rectangle ++(18,18) node[midway] {$\textcolor{teal}{1}$};
+\draw[fill=mist,draw=ink!40,line width=.32pt] (151,13) rectangle ++(18,18) node[midway] {$0$};
+\draw[fill=mist,draw=ink!40,line width=.32pt] (169,13) rectangle ++(18,18) node[midway] {$0$};
+\draw[fill=teal!11,draw=ink!40,line width=.32pt] (187,13) rectangle ++(18,18) node[midway] {$\textcolor{teal}{1}$};
+\draw[fill=mist,draw=ink!40,line width=.32pt] (115,31) rectangle ++(18,18) node[midway] {$0$};
+\draw[fill=teal!11,draw=ink!40,line width=.32pt] (133,31) rectangle ++(18,18) node[midway] {$\textcolor{teal}{1}$};
+\draw[fill=teal!11,draw=ink!40,line width=.32pt] (151,31) rectangle ++(18,18) node[midway] {$\textcolor{teal}{1}$};
+\draw[fill=mist,draw=ink!40,line width=.32pt] (169,31) rectangle ++(18,18) node[midway] {$0$};
+\draw[fill=mist,draw=ink!40,line width=.32pt] (187,31) rectangle ++(18,18) node[midway] {$0$};
+\draw[fill=mist,draw=ink!40,line width=.32pt] (115,49) rectangle ++(18,18) node[midway] {$0$};
+\draw[fill=mist,draw=ink!40,line width=.32pt] (133,49) rectangle ++(18,18) node[midway] {$0$};
+\draw[fill=teal!11,draw=ink!40,line width=.32pt] (151,49) rectangle ++(18,18) node[midway] {$\textcolor{teal}{1}$};
+\draw[fill=teal!11,draw=ink!40,line width=.32pt] (169,49) rectangle ++(18,18) node[midway] {$\textcolor{teal}{1}$};
+\draw[fill=mist,draw=ink!40,line width=.32pt] (187,49) rectangle ++(18,18) node[midway] {$0$};
+\node at (295,0) {\textbf{Matches}};
+\draw[fill=teal!9,draw=ink!40,line width=.32pt] (268,22) rectangle ++(18,18) node[midway] {$\textcolor{teal}{\bullet}$};
+\draw[fill=teal!9,draw=ink!40,line width=.32pt] (286,22) rectangle ++(18,18) node[midway] {$\textcolor{teal}{\bullet}$};
+\draw[fill=white,draw=ink!40,line width=.32pt] (304,22) rectangle ++(18,18) node[midway] {$$};
+\draw[fill=white,draw=ink!40,line width=.32pt] (268,40) rectangle ++(18,18) node[midway] {$$};
+\draw[fill=teal!9,draw=ink!40,line width=.32pt] (286,40) rectangle ++(18,18) node[midway] {$\textcolor{teal}{\bullet}$};
+\draw[fill=teal!9,draw=ink!40,line width=.32pt] (304,40) rectangle ++(18,18) node[midway] {$\textcolor{teal}{\bullet}$};
+\draw[gold,line width=.9pt] (115,13) rectangle ++(54,36);
+\draw[gold,line width=.9pt] (268,22) rectangle ++(18,18);
+\draw[ink!60,->] (68,40)--(101,40);
+\draw[ink!60,->] (220,40)--(253,40);
+\end{tikzpicture}
+\caption{The template on the left matches the image at four of the six possible positions. Each dot in the grid on the right marks a match. The detector reports whether there is at least one match.}\label{figure:1}
+\end{figure}
+
+On a square screen, Osmanzade \cite[pp.~5--7]{r11} considers a rule accepting exactly the \mbox{translates} of one nonempty figure. \hyperlink{cite.r11}{Lemma~2} of the thesis \cite[pp.~9--10]{r11} counts its placements as \mbox{\((N-h_1+1)(N-h_2+1)\)} for a bounding rectangle of sides \(h_1,h_2\) in a square of side \(N\). We ask when one template with local colour requirements describes a union of such classes. Kozlov \cite{r9} treats the different equivalence relation given by affine transformations of point sets.
+
+On a row, searching for a fully specified interval at every position gives a substring classifier \cite[Definition 6]{r13}. Our templates can have free cells and a restricted set of starts. Wildcard matching \cite{r3,r4} assumes a known pattern. In Angluin's inference model \cite{r5} repeated variables stand for equal nonempty strings. Here each free cell can be chosen independently.
+
+\section{Recovering a template from its extreme layers}\label{sec:2}
+
+Let \(d\ge1\) and let \(n_1,\ldots,n_d\) be positive integers. Write \(X=\prod_i[n_i]\), with \([h]=\{1,\ldots,h\}\) for \(h>0\) and \([h]=\varnothing\) otherwise. There are \(n=\prod_i n_i\) cells. We identify an image of weight \(|E|\) with its black support \(E\).
+
+\topic{Template.} A template \(P=(A,B)\) is a pair of finite disjoint subsets of \(\mathbb Z^d\) whose union, the mask \(D=A\cup B\), is nonempty. Cells in \(A\) must be black, those in \(B\) white, and either part may be empty. Outside the mask either colour is allowed. An asterisk denotes a free cell.
+
+For a nonempty finite set \(U\) let \(\mathrm{lo}(U)\) and \(\mathrm{hi}(U)\) be the coordinatewise minima and maxima. The bounding box \(Q(U)\) of \(U\) is the product of the integer intervals between these bounds. Normalize by \(\mathrm{lo}(D)=\mathbf 0\). For nonempty \(U\) write \(\mathcal T(U)\) for the feasible shifts. Then \[
+\begin{aligned}
+ \mathcal T(U)&=\{v:U+v\subseteq X\}\\
+ &=\prod_i\{1-\mathrm{lo}(U)_i,\ldots,n_i-\mathrm{hi}(U)_i\},\\
+ \mathcal T(D)&=\prod_{i=1}^d[\,n_i-\mathrm{hi}(D)_i\,].
+\end{aligned}
+\]
+
+A translated template is a \emph{placement}. A free border in a drawing belongs to neither \(A\) nor \(B\), so it does not restrict \(\mathcal T(D)\). If a larger frame must fit, we restrict the allowed shifts accordingly. We allow no rotations or wraparound.
+
+\topic{Single-template search.} For \(\mathcal T(D)\ne\varnothing\) choose \(T\), a nonempty subset of \(\mathcal T(D)\). Define the local test and the search function by \[
+K_v(E)=\mathbf 1\{A+v\subseteq E,\ (B+v)\cap E=\varnothing\},
+ \qquad F_{P,T}(E)=\bigvee_{v\in T}K_v(E).
+\tag{1}
+\] If \(x_i\) is the colour of cell \(i\), then \(K_v\) is a conjunction of literals \(x_i\) and \(\neg x_i\). The DNF in (1) consists of translates of one conjunction. These functions form the class \(\mathcal R_X\) of single-template searches on \(X\) with specified shifts, abbreviated \(\mathcal R\). Search is full for \(T=\mathcal T(D)\) and partial for \(T\subsetneq \mathcal T(D)\). Write \(W=|T|\) for the number of allowed shifts.
+
+A \emph{rectangular patch} specifies every cell of its bounding box. A \emph{whole figure} specifies the entire black support up to translation, so all cells outside the translated figure must be white. For instance, on four cells consider two black cells separated by one intervening cell. The whole figure admits no further black cells. The patch \(101\) allows black cells outside the interval. The template \(1{*}1\) also allows a black cell inside it.
+
+\begin{table}[htbp]
+\centering\small\renewcommand{\arraystretch}{1.13}
+\setlength{\tabcolsep}{6pt}
+\caption{Three rules on a row of four cells. The two template searches use all feasible positions.}\smallskip\label{table:1}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Input & Whole figure & Patch $101$ & Template $1{*}1$ \\
+\midrule
+$1010$ & yes & yes & yes \\
+$1011$ & no & yes & yes \\
+$1111$ & no & no & yes \\
+$1001$ & no & no & no \\
+Accepted out of 16 & 2 & 4 & 7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We first assume that \(f\) is a single-template search and reconstruct its description. An arbitrary truth table requires a further test, since its extreme layers alone may agree with those of a search.
+
+If \(f\) accepts any image, put \(w_{\min}(f)=\min_{f(E)=1}|E|\) and \(w_{\max}(f)=\max_{f(E)=1}|E|\). Define \[
+\mathcal L(f)=\{E:f(E)=1,\ |E|=w_{\min}(f)\},
+ \qquad
+ \mathcal H(f)=\{X\setminus E:f(E)=1,\ |E|=w_{\max}(f)\}.
+\] The first family lists the black sets at minimum weight, the second the white sets at \mbox{maximum weight}.
+
+\topic{Order of shifts.} Fix a translation-invariant linear order on \(\mathbb Z^d\). For example, translation preserves the first coordinate in which two vectors differ and the order of their entries there, so lexicographic order has this property. If \(U\) is finite and nonempty, then \(\min(U+v)=\min U+v\) and \(\max(U+v)=\max U+v\). Both extremes increase strictly with \(v\). In lexicographic order the first cell belongs to \(U\), whereas \(\mathrm{lo}(U)\) need not be. For \(U=\{(1,2),(2,1)\}\) they are \((1,2)\) and \((1,1)\), respectively.
+
+\Needspace{4\baselineskip}
+\begin{theorem}[Recovery from the extreme layers]\label{thm:1}
+
+For \(f=F_{P,T}\) the minimum accepted weight is \(|A|\), the maximum is \(n-|B|\), and \[
+\mathcal L(f)=\{A+v:v\in T\},\qquad \mathcal H(f)=\{B+v:v\in T\}.
+\] If one colour is absent, its family is \(\{\varnothing\}\). Together these two families determine the normalized template and the allowed shifts uniquely.
+
+\end{theorem}
+
+\proofheading{Proof.} A match at \(v\) requires the support to contain \(A+v\). That set itself matches since \(A\cap B=\varnothing\). Thus the minimum weight is \(|A|\), attained precisely by the sets \(A+v\). Complementation \(E\mapsto X\setminus E\) exchanges \(A\) and \(B\) and replaces weight \(|E|\) by \(n-|E|\), giving the maximum weight and the formula for \(\mathcal H(f)\).
+
+Suppose first that both colours occur in the template. Sort \(\mathcal L(f)\) and \(\mathcal H(f)\) by the first cell of each set. In both lists the sets then occur in the order of the shifts. For a pair \(E_1,E_0\) of equal rank we have \[
+ E_1=A+v,\qquad E_0=B+v,\qquad v=\mathrm{lo}(E_1\cup E_0).
+\] The last equality follows from the normalization of \(D\). Subtracting \(v\) gives \(A\) and \(B\), and the list of pairs gives \(T\).
+
+The case \(A=\varnothing\) is detected by \(w_{\min}=0\), and \(B=\varnothing\) by \(w_{\max}=n\). In either case pair the empty set with each member of the other family. Since \(D\) is nonempty, \(W=\max(|\mathcal L|,|\mathcal H|)\) in all cases. Thus \((P,T)\) is unique. \qed
+
+The order property, the layer formula and the uniqueness argument hold with the same proofs for any finite nonempty window \(X\subset\mathbb Z^d\) if \(\mathcal T(U)\) is defined by \(U+v\subseteq X\). Rectangularity is needed for the product formula for \(\mathcal T(U)\).
+
+\topic{Why the hypothesis matters.} On three cells let \(f\) accept exactly \(100\), \(101\), \(110\) and \(111\), and let \(g\) also accept \(011\). Both have \(\mathcal L=\{\{1\}\}\) and \(\mathcal H=\{\varnothing\}\). Testing the first cell for black gives \(f\). Since \(g\ne f\), \hyperref[thm:1]{Theorem~1} excludes \(g\) from \(\mathcal R\). Thus agreement on the two layers alone cannot certify that a function is a search.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1pt,y=-1pt,line cap=round,line join=round,
+ font=\small,text=ink,every node/.style={inner sep=.8pt}]
+\node at (51,0) {\textbf{Minimum weight}};
+\node at (185,0) {\textbf{Maximum weight}};
+\node at (333,0) {\textbf{Placement}};
+\node at (410,0) {\textbf{Shift} $v$};
+\draw[fill=teal!11,draw=teal!48,line width=.35pt] (0,14) rectangle ++(17,17) node[midway,text=teal] {$1$};
+\draw[fill=mist,draw=ink!25,line width=.35pt] (17,14) rectangle ++(17,17) node[midway,text=ink!60] {$0$};
+\draw[fill=teal!11,draw=teal!48,line width=.35pt] (34,14) rectangle ++(17,17) node[midway,text=teal] {$1$};
+\draw[fill=mist,draw=ink!25,line width=.35pt] (51,14) rectangle ++(17,17) node[midway,text=ink!60] {$0$};
+\draw[fill=mist,draw=ink!25,line width=.35pt] (68,14) rectangle ++(17,17) node[midway,text=ink!60] {$0$};
+\draw[fill=mist,draw=ink!25,line width=.35pt] (85,14) rectangle ++(17,17) node[midway,text=ink!60] {$0$};
+\draw[fill=mist,draw=ink!25,line width=.35pt] (134,14) rectangle ++(17,17) node[midway,text=ink!60] {$1$};
+\draw[fill=mist,draw=ink!25,line width=.35pt] (151,14) rectangle ++(17,17) node[midway,text=ink!60] {$1$};
+\draw[fill=mist,draw=ink!25,line width=.35pt] (168,14) rectangle ++(17,17) node[midway,text=ink!60] {$1$};
+\draw[fill=gold!10,draw=gold!55,line width=.35pt] (185,14) rectangle ++(17,17) node[midway,text=gold] {$0$};
+\draw[fill=mist,draw=ink!25,line width=.35pt] (202,14) rectangle ++(17,17) node[midway,text=ink!60] {$1$};
+\draw[fill=mist,draw=ink!25,line width=.35pt] (219,14) rectangle ++(17,17) node[midway,text=ink!60] {$1$};
+\draw[fill=teal!11,draw=teal!48,line width=.35pt] (282,14) rectangle ++(17,17) node[midway,text=teal] {$1$};
+\draw[fill=mist,draw=ink!25,line width=.35pt] (299,14) rectangle ++(17,17) node[midway,text=ink!60] {$\ast$};
+\draw[fill=teal!11,draw=teal!48,line width=.35pt] (316,14) rectangle ++(17,17) node[midway,text=teal] {$1$};
+\draw[fill=gold!10,draw=gold!55,line width=.35pt] (333,14) rectangle ++(17,17) node[midway,text=gold] {$0$};
+\draw[fill=white,draw=ink!25,line width=.35pt] (350,14) rectangle ++(17,17) ;
+\draw[fill=white,draw=ink!25,line width=.35pt] (367,14) rectangle ++(17,17) ;
+\node at (118,22.5) {$+$};
+\draw[teal!75,->,line width=.55pt] (245,22.5) -- (272,22.5);
+\node at (410,22.5) {$1$};
+\draw[fill=mist,draw=ink!25,line width=.35pt] (0,37) rectangle ++(17,17) node[midway,text=ink!60] {$0$};
+\draw[fill=teal!11,draw=teal!48,line width=.35pt] (17,37) rectangle ++(17,17) node[midway,text=teal] {$1$};
+\draw[fill=mist,draw=ink!25,line width=.35pt] (34,37) rectangle ++(17,17) node[midway,text=ink!60] {$0$};
+\draw[fill=teal!11,draw=teal!48,line width=.35pt] (51,37) rectangle ++(17,17) node[midway,text=teal] {$1$};
+\draw[fill=mist,draw=ink!25,line width=.35pt] (68,37) rectangle ++(17,17) node[midway,text=ink!60] {$0$};
+\draw[fill=mist,draw=ink!25,line width=.35pt] (85,37) rectangle ++(17,17) node[midway,text=ink!60] {$0$};
+\draw[fill=mist,draw=ink!25,line width=.35pt] (134,37) rectangle ++(17,17) node[midway,text=ink!60] {$1$};
+\draw[fill=mist,draw=ink!25,line width=.35pt] (151,37) rectangle ++(17,17) node[midway,text=ink!60] {$1$};
+\draw[fill=mist,draw=ink!25,line width=.35pt] (168,37) rectangle ++(17,17) node[midway,text=ink!60] {$1$};
+\draw[fill=mist,draw=ink!25,line width=.35pt] (185,37) rectangle ++(17,17) node[midway,text=ink!60] {$1$};
+\draw[fill=gold!10,draw=gold!55,line width=.35pt] (202,37) rectangle ++(17,17) node[midway,text=gold] {$0$};
+\draw[fill=mist,draw=ink!25,line width=.35pt] (219,37) rectangle ++(17,17) node[midway,text=ink!60] {$1$};
+\draw[fill=white,draw=ink!25,line width=.35pt] (282,37) rectangle ++(17,17) ;
+\draw[fill=teal!11,draw=teal!48,line width=.35pt] (299,37) rectangle ++(17,17) node[midway,text=teal] {$1$};
+\draw[fill=mist,draw=ink!25,line width=.35pt] (316,37) rectangle ++(17,17) node[midway,text=ink!60] {$\ast$};
+\draw[fill=teal!11,draw=teal!48,line width=.35pt] (333,37) rectangle ++(17,17) node[midway,text=teal] {$1$};
+\draw[fill=gold!10,draw=gold!55,line width=.35pt] (350,37) rectangle ++(17,17) node[midway,text=gold] {$0$};
+\draw[fill=white,draw=ink!25,line width=.35pt] (367,37) rectangle ++(17,17) ;
+\node at (118,45.5) {$+$};
+\draw[teal!75,->,line width=.55pt] (245,45.5) -- (272,45.5);
+\node at (410,45.5) {$2$};
+\draw[fill=mist,draw=ink!25,line width=.35pt] (0,60) rectangle ++(17,17) node[midway,text=ink!60] {$0$};
+\draw[fill=mist,draw=ink!25,line width=.35pt] (17,60) rectangle ++(17,17) node[midway,text=ink!60] {$0$};
+\draw[fill=teal!11,draw=teal!48,line width=.35pt] (34,60) rectangle ++(17,17) node[midway,text=teal] {$1$};
+\draw[fill=mist,draw=ink!25,line width=.35pt] (51,60) rectangle ++(17,17) node[midway,text=ink!60] {$0$};
+\draw[fill=teal!11,draw=teal!48,line width=.35pt] (68,60) rectangle ++(17,17) node[midway,text=teal] {$1$};
+\draw[fill=mist,draw=ink!25,line width=.35pt] (85,60) rectangle ++(17,17) node[midway,text=ink!60] {$0$};
+\draw[fill=mist,draw=ink!25,line width=.35pt] (134,60) rectangle ++(17,17) node[midway,text=ink!60] {$1$};
+\draw[fill=mist,draw=ink!25,line width=.35pt] (151,60) rectangle ++(17,17) node[midway,text=ink!60] {$1$};
+\draw[fill=mist,draw=ink!25,line width=.35pt] (168,60) rectangle ++(17,17) node[midway,text=ink!60] {$1$};
+\draw[fill=mist,draw=ink!25,line width=.35pt] (185,60) rectangle ++(17,17) node[midway,text=ink!60] {$1$};
+\draw[fill=mist,draw=ink!25,line width=.35pt] (202,60) rectangle ++(17,17) node[midway,text=ink!60] {$1$};
+\draw[fill=gold!10,draw=gold!55,line width=.35pt] (219,60) rectangle ++(17,17) node[midway,text=gold] {$0$};
+\draw[fill=white,draw=ink!25,line width=.35pt] (282,60) rectangle ++(17,17) ;
+\draw[fill=white,draw=ink!25,line width=.35pt] (299,60) rectangle ++(17,17) ;
+\draw[fill=teal!11,draw=teal!48,line width=.35pt] (316,60) rectangle ++(17,17) node[midway,text=teal] {$1$};
+\draw[fill=mist,draw=ink!25,line width=.35pt] (333,60) rectangle ++(17,17) node[midway,text=ink!60] {$\ast$};
+\draw[fill=teal!11,draw=teal!48,line width=.35pt] (350,60) rectangle ++(17,17) node[midway,text=teal] {$1$};
+\draw[fill=gold!10,draw=gold!55,line width=.35pt] (367,60) rectangle ++(17,17) node[midway,text=gold] {$0$};
+\node at (118,68.5) {$+$};
+\draw[teal!75,->,line width=.55pt] (245,68.5) -- (272,68.5);
+\node at (410,68.5) {$3$};
+\end{tikzpicture}
+\caption{Recovering \(1{*}10\) from the extreme layers. The template occurs in 22 of the 64 words of length six. Each row pairs the black cells of a lightest word with the white cell of a heaviest word. Subtracting \(v\) gives \(A=\{0,2\}\) and \(B=\{3\}\) in every row.}\label{figure:2}
+\end{figure}
+
+\Needspace{4\baselineskip}
+\begin{lemma}[Isolation of a placement]\label{thm:2}
+
+In any finite window and for any \(u\in T\), one can fix cells outside \(D+u\) so that the restriction of \(F_{P,T}\) is \(K_u\).
+
+\end{lemma}
+
+\proofheading{Proof.} Let \(p,q\) be the first and last cells of \(D\) in lexicographic order. Give every cell before \(p+u\) the colour opposite to the one prescribed at \(p\). Give every cell after \(q+u\) the colour opposite to the one prescribed at \(q\). These assignments leave \(D+u\) untouched. Every earlier placement \(w\) fails at \(p+w\) and every later one at \(q+w\). \qed
+
+\Needspace{4\baselineskip}
+\begin{corollary}[Essential cells and placement terms]\label{thm:3}
+
+The essential variables are exactly the cells of \(D+T=\bigcup_{u\in T}(D+u)\), and \[
+  |D|+W-1\le |D+T|\le\min(n,W|D|).
+\] Among all DNFs for the search, (1) minimizes both the number of terms and the number of literal occurrences. It is the only one with \(W|D|\) occurrences, up to order.
+
+\end{corollary}
+
+\proofheading{Proof.} Complete the restriction in \hyperref[thm:2]{Lemma~2} by satisfying \(K_u\) and filling all other cells arbitrarily. The resulting image \(E_u\) matches only at \(u\). Flipping any cell of \(D+u\) destroys the match. Variables outside \(D+T\) never occur. In increasing order, list the cells of \(D\) translated by the first shift, then the last cell of \(D\) translated by each remaining shift. This gives \(|D|+W-1\) distinct cells. The upper bound follows by taking the union.
+
+Any term covering \(E_u\) must include every literal of \(K_u\), since otherwise a flip of the omitted cell would preserve that term. Such a term cannot cover a second witness \(E_v\). We need at least \(W\) terms and \(W|D|\) literals, with equality in the latter bound only for (1). \qed
+
+Golovnev et al.~\cite[Lemma 26]{r13} give a DNF lower bound for string matching when both text and pattern are inputs. In their proof \cite[full paper, Lemma 5.3]{r13}, as here, each term covers at most one of the chosen witnesses. Here the template is fixed and the allowed shifts may~be~restricted.
+
+A prime implicant is a consistent conjunction that implies the function and loses this property upon deletion of any literal. Each \(K_u\) is the only prime implicant covering \(E_u\). Other prime implicants can occur. For \(01\) on three cells, \(\neg x_1\land x_3\) is one. \hyperref[appendix-b.-dnf-minima-and-special-counts]{Appendix~B} describes when minimizing the number of terms alone allows other DNFs.
+
+The proof needs an order preserved by translation. On a four-cell ring two opposite black cells are fixed by a shift of two. Distinct shifts can then give the same term. Related searches for a partial pattern under a transitive permutation group occur in the study of minterm-transitive functions \cite{r14,r15}.
+
+\section{When does a search respect translations?}\label{sec:3}
+
+Let \(X\) be any finite nonempty window. A whole-figure rule \(V_G\) accepts exactly the fitting translates of a nonempty support \(G\subseteq X\). A dictionary is a disjunction of such rules, with the empty dictionary representing zero. Write \(\mathcal M\mathcal V\) for the functions represented by these dictionaries.
+
+Two nonempty supports are translates exactly when their normalized forms \(E-\mathrm{lo}(E)\) agree. A function has a whole-figure dictionary if and only if it rejects the empty image and is constant on each translation class. For example, the rule accepting only the empty image is translation invariant but fails the first condition. A minimum dictionary contains one representative of each accepted class. It is unique up to order and the choice of representatives.
+
+\Needspace{4\baselineskip}
+\begin{theorem}[The lower-layer criterion]\label{thm:4}
+
+Suppose \(f=F_{P,T}\). Then \(f\in\mathcal M\mathcal V\) exactly when \(\mathcal L(f)\) consists of all fitting translates of one nonempty set. Equivalently, \[
+ F_{P,T}\in\mathcal M\mathcal V
+ \quad\Longleftrightarrow\quad
+ A\ne\varnothing,\quad T=\mathcal T(D)=\mathcal T(A).
+\] On a rectangular screen the conditions reduce to \(A\ne\varnothing\), \(T=\mathcal T(D)\) and \(Q(A)=Q(D)\).
+
+\end{theorem}
+
+\proofheading{Proof.} A whole-figure dictionary rejects the empty support, so \(A\ne\varnothing\). For \(v\in T\) the support \(A+v\) is accepted with minimum weight. By translation invariance every \(A+u\) with \(u\in \mathcal T(A)\) is accepted. The layer formula and distinctness of the translates of nonempty \(A\) imply \(u\in T\). Thus equality holds throughout \(T\subseteq \mathcal T(D)\subseteq \mathcal T(A)\).
+
+Conversely, if the lower layer lists all fitting translates of one nonempty set, the layer formula identifies them as the translates of \(A\) with \(T=\mathcal T(A)\). Suppose \(E\) matches at \(v\) and \(E+z\) fits in \(X\). Translation preserves inclusion and intersection. Thus \[
+ A+v+z\subseteq E+z,\qquad
+ (B+v+z)\cap(E+z)=((B+v)\cap E)+z=\varnothing.
+\] The inclusion gives \(v+z\in \mathcal T(A)=T\) and the two conditions together give acceptance of \(E+z\). The empty support is rejected, so the accepted classes give a dictionary.
+
+On a rectangle both shift sets are products of intervals, all nonempty since \(\mathcal T(D)\) is nonempty. Thus \(\mathcal T(A)=\mathcal T(D)\) is equivalent to equality of corresponding endpoints, hence to \mbox{\(Q(A)=Q(D)\)}~by~§2. \qed
+
+The template \(01\) fails the box condition. The full search for \(101\) satisfies both conditions. If we allow only the first start on four cells, the same template accepts \(1010\) and rejects its translate \(0101\). This time the boxes agree, but a feasible shift is missing.
+
+\topic{Testing the criterion.} Given a rectangle and a normalized template by coordinates, let \(T\) be a nonempty set of distinct feasible shifts of known cardinality. Testing membership in \(\mathcal M\mathcal V\) takes \(O(d|D|)\) arithmetic operations. Check \(A\ne\varnothing\), scan \(D\) for both boxes and compare \(|T|\) with \(|\mathcal T(D)|\), the product of the interval lengths.
+
+Validation of an unchecked list takes a further \(O(dW)\) operations (\hyperref[appendix-a.-recognition-and-dictionary-minimization]{Appendix~A}).
+
+\topic{Certificates of failure.} For \(A=\varnothing\) the accepted empty support witnesses failure. Otherwise a failure of membership gives \(v\in T\) and \(u\in \mathcal T(A)\setminus T\). Then \(A+v\) is accepted and \(A+u\) rejected. The two vectors take \(O(\sum_i\log(n_i+1))\) bits. For explicit \(T\) take the first missing shift among the first \(|T|+1\) shifts in \(\mathcal T(A)\). Checking the witness needs only mask coordinates and shift membership in \(T\), without a truth table.
+
+\Needspace{4\baselineskip}
+\begin{proposition}[A single figure]\label{thm:5}
+
+A whole-figure rule \(V_G\) is a single-template search if and only if \(G\) has just one feasible placement.
+
+\end{proposition}
+
+\proofheading{Proof.} Every image accepted by \(V_G\) has weight \(|G|\). If \(V_G\) is a single-template search, the layer formula gives \(|A|=n-|B|\). The mask fills the screen, allowing one shift and one accepted image. Conversely, a full-screen mask singles out any one image. \qed
+
+\section{Searches accepting a movable figure}\label{sec:4}
+
+Let \(X\subset\mathbb Z^d\) be a finite window of \(n\ge2\) cells. Choose uniformly among the distinct search functions in \(\mathcal R\). A nonempty black figure is \emph{movable} if it fits in at least two positions in \(X\). Write \(\mathcal C\) for the searches accepting at least one such figure. Acceptance in one position suffices.
+
+To measure the effect of the boundary, put \[
+ b(X)=n-\max_{z\in\mathbb Z^d\setminus\{0\}}|X\cap(X-z)|.
+\] Thus \(b(X)\) is the least number of cells lost when the window is translated by a nonzero vector and intersected with its original position.
+
+\Needspace{4\baselineskip}
+\begin{theorem}[Movable figures]\label{thm:6}
+
+For every such window, \[
+ \Pr(f\in\mathcal M\mathcal V\mid f\in\mathcal C)
+ < \frac{1}{1+2^{b(X)+1}} .
+\] For a rectangle with longest side \(N\) we have \(b(X)=t=n/N\).
+
+\end{theorem}
+
+\proofheading{Proof.} Group searches with at least one black requirement by the shape of their prescribed black set. Translate this set to a fixed representative \(C_0\) with \(\mathrm{lo}(C_0)=\mathbf0\), moving the white requirements with it and adjusting the shifts. Let \(U=\mathcal T(C_0)\) and \(L=|U|\). Each accepted support contains a copy of \(C_0\), and each allowed copy is itself accepted. Thus every search in this group belongs to \(\mathcal C\) if \(L\ge2\), and none does if \(L=1\).
+
+Fix the nonempty set \(S\subseteq U\) of allowed shifts in these coordinates. A white requirement must fit at every shift in \(S\). We can therefore choose the white set \(B\) as any subset of \[
+ Z_S(C_0)\setminus C_0,\qquad Z_S(C_0)=\bigcap_{v\in S}(X-v).
+\] White offsets may be negative. To recover the usual normalization, subtract \(\mathrm{lo}(C_0\cup B)\) from both colour sets and add it to each shift. This change is reversible. By \hyperref[thm:1]{Theorem~1} distinct choices give distinct functions. By \hyperref[thm:4]{Theorem~4} exactly the choices with \(S=U\) admit a dictionary. Hence the total and the representable counts in the group are \[
+ R_{C_0}=\sum_{\varnothing\ne S\subseteq U}2^{|Z_S(C_0)|-|C_0|},
+ \qquad G_{C_0}=2^{|Z_U(C_0)|-|C_0|}.
+\]
+
+Suppose \(L\ge2\). The full set \(U\) and the \(L\) singletons are distinct choices of \(S\). Each singleton contributes \(2^{n-|C_0|}\). Keeping just these terms gives \[
+ \frac{G_{C_0}}{R_{C_0}}\le\frac{1}{1+L\,2^{n-|Z_U(C_0)|}}
+ \le\frac{1}{1+2^{b(X)+1}} .
+\] Indeed, for distinct \(v,w\in U\), the set \(Z_U(C_0)+v\) lies in \(X\cap(X-(w-v))\). The first inequality is an equality when \(L=2\), since the three choices exhaust all nonempty subsets.
+
+Sum over the groups with \(L\ge2\). Searches in \(\mathcal C\) without black requirements only increase the denominator, since they accept the empty image. At least one such search exists. Testing a fixed cell for white accepts any singleton elsewhere. This proves strictness.
+
+On a rectangle any nonzero shift loses at least one layer perpendicular to some axis \(i\), hence at least \(n/n_i\ge t\) cells. A unit shift along a longest axis loses exactly \(t\). \qed
+
+For instance, take \(C_0=\{0,2\}\) on four cells. Both positions fit. Allowing both gives the full searches for \(101\) and \(1{*}1\). Each single position gives four choices for the two remaining cells, so \(G_{C_0}/R_{C_0}=2/10\). The bound for this group is attained.
+
+\topic{Two different restrictions.} Let \(W\) be the number of allowed template positions. On every finite window as above, \[
+ \{f\in\mathcal R:W\ge2\}\subsetneq\mathcal C .
+\] If the black set is nonempty, any two allowed copies witness mobility. If it is empty, the mask cannot fill the window at either placement, and a singleton outside one placed mask is accepted. To see that inclusion is strict, test the first cell for black. This accepts a movable singleton~with~\(W=1\).
+
+The two samples have exactly the same representable members. Indeed, for nonempty \(C_0\) representation forces \(S=U\), hence \(W=L\). Thus every search in \(\mathcal C\) with \(W=1\) fails the criterion. Even when the template prescribes only white, such a search fails translation invariance. Moving a singleton from a free cell to a prescribed white cell changes the answer.
+
+\topic{Exact fractions on rectangles.} Write \(\mathsf r=|\mathcal R|\) and \(\mathsf g=|\mathcal R\cap\mathcal M\mathcal V|\). Let \(G_X\) count labellings of \(X\) by black, white and free with black on every face. These are precisely the representable searches with \(W=1\), since their prescribed black figure spans the entire grid. Outside \(\mathcal C\) the only other search accepts just the empty image. Indeed, with no black requirement any free cell gives an accepted singleton. The \(3^n-1\) searches with \(W=1\) correspond to all assignments of black, white or free to the \(n\) cells except the all-free assignment. The three proportions in \hyperref[table:2]{Table~2} are therefore \[
+ \frac{\mathsf g}{\mathsf r},\qquad
+ \frac{\mathsf g-G_X}{\mathsf r-G_X-1},\qquad
+ \frac{\mathsf g-G_X}{\mathsf r-3^n+1}.
+\] On a \(2\times3\) rectangle, \(\mathsf r=970\), \(\mathsf g=200\) and \(G_X=177\). The overall proportion is \(200/970\). Restricting to \(\mathcal C\) gives \(23/792\), below the bound \(1/9\).
+
+\begin{table}[htbp]
+\centering\small\renewcommand{\arraystretch}{1.13}
+\setlength{\tabcolsep}{6pt}
+\caption{Proportion admitting a whole-figure dictionary in each sample. Percentages are rounded from the exact counts of \hyperref[sec:5]{Section~5}. The last row gives the limits on squares (\hyperref[thm:12]{Corollary~12}).}\smallskip\label{table:2}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Square & All searches & Movable figure accepted & $W\ge2$ \\
+\midrule
+$3\times3$ & $29.27\%$ & $2.287\%$ & $11.60\%$ \\
+$4\times4$ & $45.46\%$ & $1.667\%$ & $28.28\%$ \\
+$8\times8$ & $85.56\%$ & $0.1733\%$ & $82.13\%$ \\
+$16\times16$ & $99.39\%$ & $0.0007595\%$ & $99.24\%$ \\
+Limit & $1$ & $0$ & $1$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Exact sizes and intersections of the classes}\label{sec:5}
+
+Write \(\mathcal V\) for the whole-figure rules, \(\mathcal I\) for full searches for rectangular patches and \(\mathcal S\) for full searches for arbitrary templates. The prefix \(\mathcal M\) permits a finite disjunction of rules of the indicated type. In \hyperref[table:3]{Table~3} the first three rows use every feasible position. The last row allows any nonempty subset of the feasible positions.
+
+\begin{table}[htbp]
+\centering\small\renewcommand{\arraystretch}{1.13}
+\setlength{\tabcolsep}{4pt}
+\caption{Classes of rules. In the dictionary column each entry can be chosen independently.}\smallskip\label{table:3}
+\begin{tabular}{@{}lccl@{}}
+\toprule
+Test & Single rule & Dictionary & What may vary \\
+\midrule
+Whole figure & $\mathcal V$ & $\mathcal M\mathcal V$ & Black support \\
+Rectangular patch & $\mathcal I$ & $\mathcal M\mathcal I$ & Box and colours \\
+Arbitrary mask & $\mathcal S$ & $\mathcal M\mathcal S$ & Mask and colours \\
+Template with specified shifts & $\mathcal R_X$ & $\mathcal M\mathcal R$ & Mask, colours and shifts \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Listing the accepted images as full-screen patches gives \(\mathcal M\mathcal I=\mathcal M\mathcal S=\mathcal M\mathcal R=\mathcal U\), the class of all Boolean functions on a rectangular screen. The empty list gives zero.
+
+\topic{Dictionary size.} Given the full truth table, deciding whether at most \(k\) rules suffice is \mbox{NP-complete} for \(\mathcal S\) and for \(\mathcal R\) even on a row (\hyperref[thm:15]{Proposition~15}). We leave the corresponding problem for rectangular patches \(\mathcal I\) unresolved.
+
+\Needspace{4\baselineskip}
+\begin{proposition}[Arbitrary windows]\label{thm:7}
+
+Let \(X\) be a finite nonempty window. Write \(\mathcal D_X\) for the family of normalized nonempty sets with at least one placement in \(X\). For \(C\in\mathcal D_X\) put \(Z(C)=\bigcap_{v\in \mathcal T(C)}(X-v)\). Then \[
+\begin{aligned}
+ |\mathcal V|&=|\mathcal D_X|,&
+ |\mathcal S|&=\sum_{D\in\mathcal D_X}2^{|D|},\\
+ |\mathcal R|&=\sum_{D\in\mathcal D_X}2^{|D|}(2^{|\mathcal T(D)|}-1),&
+ |\mathcal M\mathcal V\cap\mathcal R|
+   &=\sum_{C\in\mathcal D_X}2^{|Z(C)|-|C|}.
+\end{aligned}
+\]
+
+\end{proposition}
+
+\proofheading{Proof.} The first three formulas choose a figure or a mask, colours and, when needed, shifts. For the last count sum the counts \(G_{C_0}\) from \hyperref[sec:4]{Section~4} over all normalized black figures \(C_0\). The formula also applies when \(L=1\), including the one-cell window. On a rectangle \(Z(C)=Q(C)\) by the interval formula in \hyperref[sec:2]{Section~2}. \qed
+
+On a rectangle write \(\mathbf n=(n_1,\ldots,n_d)\). Sum over \(1\le h_i\le n_i\) and put \[
+ Q_h=\prod_i[h_i],\qquad B_h=\prod_i h_i,\qquad p(h)=\prod_i(n_i-h_i+1).
+\] Thus every box in these sums fits, and \(p(h)\ge1\).
+
+For \(c\) symbols with one designated empty, let \(H_c(h)\) count labellings of \(Q_h\) in which the occupied cells span \(Q_h\). Equivalently, each face meets an occupied cell. A face fixes a coordinate at its first or last value. In a ternary labelling by black, white and free, let \(G(h)\) count labellings with a black cell on every face. Thus \(G_X=G(\mathbf n)\).
+
+Write \(\mathsf v=|\mathcal V|\), \(\mathsf i=|\mathcal I|\) and \(\mathsf a=|\mathcal S|\). As in \hyperref[sec:4]{Section~4}, \(\mathsf r\) counts all searches and \(\mathsf g\) those representable by whole figures.
+
+\Needspace{4\baselineskip}
+\begin{theorem}[Enumeration on a rectangle]\label{thm:8}
+
+The following sums range over the boxes with \(1\le h_i\le n_i\). \[
+\begin{aligned}
+\mathsf v&=\sum_h H_2(h), & \mathsf i&=\sum_h2^{B_h},\\
+\mathsf a&=\sum_h H_3(h), & \mathsf r&=\sum_h H_3(h)(2^{p(h)}-1),\\
+\mathsf g&=\sum_h G(h).
+\end{aligned}
+\] The count of all searches also has the dual expression \[
+ \mathsf r=\sum_h H_2(h)(3^{p(h)}-1).
+\]
+
+\end{theorem}
+
+\proofheading{Proof.} Black and empty labels give one representative per translation class, which gives \(\mathsf v\). By \hyperref[sec:3]{Section~3} a dictionary selects classes independently, so \(\mathsf m=|\mathcal M\mathcal V|=2^{\mathsf v}\). Also \(\mathsf u=|\mathcal U|=2^{2^n}\). A search uses black, white and free labels, and a rectangular mask has no free cells in its box. Each mask admits \(p(h)\) shifts. Distinct templates or nonempty shift sets yield distinct functions by the uniqueness argument. This gives \(\mathsf i\), \(\mathsf a\) and \(\mathsf r\). By \hyperref[thm:4]{Theorem~4} a representable search is full and its black cells reach every face of the mask box. This gives \(\mathsf g\).
+
+For the dual count translate the shift set \(T\) so that \(\mathrm{lo}(T)=0\), transferring the removed vector to the template. There are \(H_2(h)\) possible shift sets with bounding box of size \(h\). A template cell \(x\) must satisfy \(x+T\subseteq X\). There are \(p(h)\) such cells. Each can be black, white or free, and we exclude the all-free choice. Moving the template back to its normalized position reverses~this~construction. \qed
+
+By \hyperref[thm:5]{Proposition~5} and \hyperref[thm:4]{Theorem~4}, three more identities determine the intersections.
+
+\[
+\begin{aligned}
+ \mathsf{b}&=|\mathcal V\cap\mathcal R|=H_2(\mathbf n),\\
+ |\mathcal M\mathcal V\cap\mathcal I|&=\mathsf{v},\\
+ \mathsf{g}&=|\mathcal M\mathcal V\cap\mathcal R|
+ =|\mathcal M\mathcal V\cap\mathcal S|
+ =\sum_C 2^{|Q(C)|-|C|}.
+\end{aligned}
+\]
+
+The first intersection is also \(\mathcal V\cap\mathcal S=\mathcal V\cap\mathcal I\), since a unique placement gives one full-screen patch. The last sum runs over all nonempty normalized black figures \(C\) fitting the screen. By \hyperref[thm:4]{Theorem~4} a fixed black set \(C\) allows any subset of \(Q(C)\setminus C\) to be prescribed white. Only the whole difference yields a rectangular mask.
+
+\Needspace{4\baselineskip}
+\begin{proposition}[Computing the counts]\label{thm:9}
+
+Let \(\nabla_i F(h)=F(h)-F(h-e_i)\), where \(e_i\) is the \(i\)th unit vector. Extend the initial array by zero outside the positive orthant. Then \[
+ H_c(h)=\Big(\prod_i\nabla_i^2\Big)(c^{B_h}-1),
+ \qquad G(h)=2^{B_h}H_{3/2}(h).
+\] For \(q\) axes of length greater than one the five counts of \hyperref[thm:8]{Theorem~8} take \(O(d+nq)\) arithmetic operations on \(O(n)\) integers of \(O(n)\) bits.
+
+\end{proposition}
+
+\proofheading{Proof.} Each nonempty labelling consists of its exact occupied box and two empty margins on each axis. Summing over the two margin lengths on axis \(i\) multiplies the generating series by \((1-z_i)^{-2}\). With \(z^h=\prod_i z_i^{h_i}\) this gives \[
+ \sum_{h_i\ge1} H_c(h)z^h
+ =\prod_i(1-z_i)^2\sum_{h_i\ge1}(c^{B_h}-1)z^h.
+\] Comparing coefficients yields the first formula. Each side is polynomial in \(c\), since an occupied set \(C\) spanning the box has weight \((c-1)^{|C|}\). At \(c=3/2\) multiplication by \(2^{B_h}\) changes this weight to \(2^{B_h-|C|}\), the number of ways to label all remaining cells white or free when \(C\) is black. This proves the second formula.
+
+One array suffices for all boxes of a given alphabet. Omit axes of length one and let \(q\) denote the number of remaining axes. If \(q=0\), the one-cell formulas apply. Otherwise tabulate \(c^{B_h}-1\) for every fitting \(h\), first for \(c=2\), then for \(c=3\). For each active axis \(i\) replace the array \(F\) by \[
+ F(h)-2F(h-e_i)+F(h-2e_i),
+\] where \(e_i\) is the unit vector and entries outside the box of indices are zero. Scan downwards along each line so that both preceding entries retain their old values. Each pass multiplies the generating series by \((1-z_i)^2\) on the retained indices. After all passes the array gives \(H_c\). For \(G\) start instead from \(3^{B_h}2^{n-B_h}-2^n\). The result is \(2^nH_{3/2}(h)\), so dividing each entry by \(2^{n-B_h}\) gives \(G(h)\) exactly.
+
+The tables of powers take \(O(n)\) successive multiplications. Computing all volumes, placement counts and sums of \hyperref[thm:8]{Theorem~8} takes \(O(d+nq)\) arithmetic operations including the initial scan of the axes. We need \(O(n)\) integers of \(O(n)\) bits each. Each pass increases the largest absolute entry by at most a factor of four, with \(4^q\le n^2\). The factors \(2^{p(h)}-1\) and \(3^{p(h)}-1\) have at most \(n\) and \(\lceil n\log_2 3\rceil\) bits respectively. These costs exclude writing out the number \(2^{\mathsf v}\) of dictionaries. \qed
+
+\topic{Counting by lower faces.} For \(c\in\{2,3\}\) put \[
+ L_c(\mathbf n)=\sum_{J\subseteq[d]}(-1)^{|J|}
+ c^{\prod_{i=1}^{d}(n_i-\mathbf 1_{\{i\in J\}})} .
+\] Then \(\mathsf{v}=L_2(\mathbf n)\) and \(\mathsf{a}=L_3(\mathbf n)\). Moving the coordinatewise minimum to \((1,\ldots,1)\) puts descriptions in bijection with labellings meeting every lower face. Upper faces carry no additional condition. Empty lower faces indexed by \(J\) leave side lengths \(n_i-\mathbf 1_{\{i\in J\}}\). Inclusion and exclusion give \(2^d\) terms without enumerating boxes, including on unit axes.
+
+\par\addvspace{7pt}\begingroup\small
+\topic{Computational verification.} The Lean~4 proofs at \href{https://github.com/gorevds/science/tree/grid-v15.3/computer-science/grid}{github.com/gorevds/science} cover the combinatorial results and the reductions in Propositions~\hyperref[thm:14]{14} and~\hyperref[thm:15]{15}. The hardness conclusions assume the cited results on 3-SAT and Min-DNF. Run \mbox{\texttt{python3 -IB anc/run\_checks.py}} to reproduce Tables 1 to 4, check counts on small windows and test the recognition algorithm and the reduction in \mbox{\hyperref[thm:15]{Proposition~15}}.
+
+\par\nopagebreak[3]\topic{Use of generative AI.} We used generative AI to develop proofs, seek counterexamples, write verification code and draft and revise the paper.
+\par\endgroup
+
+\section{Strips, squares and cubes}\label{sec:6}
+
+Choose an axis of length \(N=\max_i n_i\) and view the rectangle \(X\) as \(N\) layers of \(t=n/N\) cells. A box spanning the full cross-section can move only along the chosen axis. For rectangular patches these boxes give a geometric sum. For arbitrary searches we can sum over all shift sets that vary only along this axis. Any remaining search needs a box with a smaller cross-section.
+
+Put \(\beta=2/3\), \(\lambda=2^{-t}\), \(\mu=3^{-t}\) and \(\rho=\beta^t\). In a uniform ternary labelling a layer is entirely free with probability \(\mu\) and contains no black cell with probability \(\rho\).
+
+\Needspace{4\baselineskip}
+\begin{theorem}[Uniform estimates]\label{thm:10}
+
+For \(N\ge2\) the five counts of §5 satisfy \[
+\begin{aligned}
+ \frac{\mathsf v}{2^n}&=1-\lambda+O(2^{-N}),&
+ \frac{\mathsf i}{2^n}&=\frac{1-\lambda^N}{1-\lambda}+E_{\mathsf i},\\
+ \frac{\mathsf a}{3^n}&=1-\mu+O(3^{-N}),&
+ \frac{\mathsf r}{3^n}&=\frac{(1-\mu)(1-(2\mu)^N)}{1-2\mu}+E_{\mathsf r},\\
+ \frac{\mathsf g}{3^n}&=\frac{(1-\rho)^2}{1-\mu}+O(\beta^N).
+\end{aligned}
+\] The constants are independent of the dimension and all side lengths. Here \(2^nE_{\mathsf i}\) counts full patch searches with a smaller transverse box, and \(3^nE_{\mathsf r}\) counts searches whose shifts have at least two distinct transverse projections. The remainders \(E_{\mathsf i}\) and \(E_{\mathsf r}\) lie in \([0,20\beta^N)\) and vanish for \(t=1\).
+
+\end{theorem}
+
+\hyperref[appendix-c.-proofs-of-the-estimates-in-6]{Appendix~C} proves the estimates and gives one-sided bounds. A useful observation is that for each integer \(a\ge1\), at most \(a\) choices of transverse side lengths give a cross-section of \(t-a\) cells.
+
+\topic{Strips.} Of the \(\mathsf r\) searches, \(\mathsf r-\mathsf a\) are partial. Among full searches, \(\mathsf v\) have no black requirements, one for each normalized nonempty mask. In the remaining \(\mathsf a-\mathsf g-\mathsf v\) failures of representation the black set has a smaller box than the mask. Thus on a \(2\times3\) screen the three counts are \(340,44,386\), leaving \(200\) representable searches.
+
+Write \(\Gamma(t)=(1-\rho)^2(1-2\mu)/(1-\mu)^2\). Dividing the estimates of \hyperref[thm:10]{Theorem~10} gives \[
+\begin{aligned}
+ \frac{1}{\mathsf r}(\mathsf r-\mathsf a,\ \mathsf v,\ \mathsf a-\mathsf g-\mathsf v,\ \mathsf g)
+ &=(2\mu,\ 0,\ 1-2\mu-\Gamma(t),\ \Gamma(t))+O(\beta^N),\\[2pt]
+ \frac{\mathsf g}{\mathsf a}&=\left(\frac{1-\rho}{1-\mu}\right)^2+O(\beta^N).
+\end{aligned}
+\] Here \(\mathsf v/3^n\le\beta^n\), \(2\mu\le\beta\) and \(\mathsf r/3^n\ge\mathsf a/3^n\ge2/3\), since an occupied lower corner meets all~lower~faces.
+
+For fixed \(t\) these formulas give the limits as \(N\to\infty\). On a row the four proportions tend to \((2/3,0,1/4,1/12)\) and \(\mathsf g/\mathsf a\to1/4\). On a strip of width two the limiting fraction of partial searches is \(2/9\). Full searches with unequal boxes now account for the largest fraction of failures, \(91/192\) of all searches. Also \(\log_2|\mathcal M\mathcal V|/2^n=\mathsf v/2^n\to1-2^{-t}\) for fixed \(t\).
+
+\topic{Growing cross-sections.} As \(t\to\infty\) all five normalized counts tend to one, even if \(N\) stays bounded (\hyperref[appendix-c.-proofs-of-the-estimates-in-6]{Appendix~C}). Choose \(f\) uniformly from \(\mathcal R\). By \hyperref[thm:6]{Theorem~6}, \(\Pr(f\in\mathcal M\mathcal V\mid f\in\mathcal C)\to0\). Only one failure lies outside \(\mathcal C\), the test accepting the empty image alone. Hence \[
+ \Pr(f\in\mathcal C)=
+ \frac{\mathsf r-\mathsf g-1}
+ {\mathsf r\bigl(1-\Pr(f\in\mathcal M\mathcal V\mid f\in\mathcal C)\bigr)}
+ \sim 1-\frac{\mathsf g}{\mathsf r}.
+\] Indeed, \(\mathsf r-\mathsf g\ge n\) by the \(n\) tests of a fixed cell for white. Thus almost every search is representable and accepts no movable figure, even when the dimension grows.
+
+\Needspace{4\baselineskip}
+\begin{corollary}[First corrections]\label{thm:11}
+
+Fix \(d\) and let \(t\to\infty\). Put \(f_i=n/n_i\), \(e=(2-1/N)t\) and \[
+ S_3=\sum_{i=1}^d3^{-f_i},\qquad S_\beta=\sum_{i=1}^d\beta^{f_i}.
+\] Uniformly in the side lengths, \[
+ 1-\frac{\mathsf g}{y}=2S_\beta+O_d(\beta^e)\quad(y=\mathsf a,\mathsf r),
+ \qquad
+ \frac{\mathsf r-\mathsf a}{\mathsf r}=2S_3+O_d(3^{-e}).
+\]
+
+\end{corollary}
+
+The first correction counts faces missed by black. Each of the two faces perpendicular to axis \(i\) has \(f_i\) cells, all white or free with probability \(\beta^{f_i}\). Partial searches arise to first order from boxes shortened by one layer. Each longest axis contributes equally. Even on \(N\times(N-1)\) both terms in each sum have the same order. \hyperref[appendix-c.-proofs-of-the-estimates-in-6]{Appendix~C} bounds the contributions of simultaneous losses.
+
+\Needspace{4\baselineskip}
+\begin{corollary}[Three samples]\label{thm:12}
+
+For fixed \(d\) and \(t\to\infty\), \[
+ \frac{\mathsf g-G_X}{3^n}\sim S_3,\qquad
+ \frac{\mathsf r-G_X-1}{3^n}\sim2S_\beta,\qquad
+ \frac{\mathsf r-3^n+1}{3^n}\sim S_3 .
+\] The probabilities of representation in the three samples of §4 therefore tend to \(1,0,1\), respectively. Among searches accepting a movable figure the probability is asymptotic to \(S_3/(2S_\beta)\).
+
+\end{corollary}
+
+\proofheading{Proof.} The middle estimate follows from the formula for \(\Pr(f\in\mathcal C)\) and \hyperref[thm:11]{Corollary~11}. The lower-face count gives \(\mathsf a/3^n=1-S_3+O_d(3^{-e})\) (\hyperref[appendix-c.-proofs-of-the-estimates-in-6]{Appendix~C}). Adding \((\mathsf r-\mathsf a)/3^n\sim2S_3\) proves the last estimate, since \(S_3\ge3^{-t}\) and \(e-t\ge t/2\).
+
+By §4 the numerator \(\mathsf g-G_X\) counts the representable searches with at least two shifts. For a lower bound take just the boxes obtained by shortening one side \(n_i>1\) by one. Each remaining face has at least \(t/2\) cells. The probability that any face misses black is at most \(2d\beta^{t/2}\). Consequently \[
+ (1-2d\beta^{t/2})\sum_{i:n_i>1}3^{-f_i}
+ \le\frac{\mathsf g-G_X}{3^n}
+ \le\frac{\mathsf r-3^n+1}{3^n}.
+\] Unit axes contribute at most \(d3^{-n}=o(S_3)\) to \(S_3\). This proves the first estimate. The conditional limits follow by division, using \(S_3\le2^{-t}S_\beta\). \qed
+
+On an \(N\times N\) square, \(1-\mathsf g/\mathsf r\sim4\beta^N\) and the representable fraction in \(\mathcal C\) is asymptotic to \(2^{-N-1}\). Thus the strict bound in §4 is asymptotically sharp. Among representable searches the fraction accepting a movable figure is asymptotic to \(2\cdot3^{-N}\).
+
+\topic{Binary cubes.} On \([2]^d\) with \(n=2^d\) and \(d\to\infty\), the three limits are \(1,0,0\). Indeed the \(n-1\) proper boxes have at most \(n/2\) cells each, so \(\mathsf g-G_X\le(n-1)3^{n/2}\). The two one-cell templates alone give \(2(2^n-1-n)\) searches with at least two shifts. The ratio is \(O(n(\sqrt3/2)^n)\) and~tends~to~zero.
+
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\begingroup
+\small\raggedright\setlength{\parskip}{0pt}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}
+\bibitem{r1} J. Serra. \emph{Image Analysis and Mathematical Morphology}. Academic Press, 1982. \href{https://books.google.com/books?id=RQIUAQAAIAAJ}{Book record}.
+
+\bibitem{r2} D. S. Bloomberg and P. Maragos. \emph{Generalized hit-miss operations}. Proc. SPIE 1350 (1990),~116--128.~\href{https://robotics.ntua.gr/wp-content/uploads/sites/2/bloomberg1990.pdf}{Full text}.
+
+\bibitem{r3} M. J. Fischer and M. S. Paterson. \emph{String-matching and Other Products}. MIT Technical Report MAC-TM-041, 1974. \href{https://hdl.handle.net/1721.1/148870}{Report}.
+
+\bibitem{r4} P. Clifford and R. Clifford. \emph{Simple deterministic wildcard matching}. Information Processing Letters 101 (2007), 53--54. \href{https://doi.org/10.1016/j.ipl.2006.08.002}{DOI}.
+
+\bibitem{r5} D. Angluin. \emph{Finding patterns common to a set of strings}. Journal of Computer and System Sciences 21 (1980), 46--62. \href{https://doi.org/10.1016/0022-0000(80)90041-0}{DOI}.
+
+\bibitem{r6} G. J. F. Banon and J. Barrera. \emph{Minimal Representations for Translation-Invariant Set Mappings by Mathematical Morphology}. SIAM J. Appl. Math. 51 (1991), 1782--1798. \href{https://doi.org/10.1137/0151091}{DOI}.
+
+\bibitem{r7} H. J. A. M. Heijmans. \emph{Mathematical Morphology: A Modern Approach in Image Processing Based on Algebra and Geometry}. SIAM Rev.~37 (1995), 1--36. \href{https://ir.cwi.nl/pub/2230/2230D.pdf}{Full text}.
+
+\bibitem{r8} N. S. T. Hirata and G. A. Papakostas. \emph{On Machine-Learning Morphological Image Operators}. Mathematics 9 (2021), 1854. \href{https://doi.org/10.3390/math9161854}{DOI}.
+
+\bibitem{r9} V. N. Kozlov. \emph{\Rus{Распознавание изображений, представляемых конечным множеством точек}} {[}Recognition of images represented by a finite set of points{]}. \Rus{Фундаментальная и прикладная математика }15(5), 95--110 (2009). \href{https://www.mathnet.ru/rus/fpm1248}{Full text in Russian}.
+
+\bibitem{r10} R. M. Karp. \emph{Reducibility among Combinatorial Problems}. In \emph{Complexity of Computer Computations}. Plenum Press, 1972, 85--103. \href{https://doi.org/10.1007/978-1-4684-2001-2_9}{DOI}.
+
+\bibitem{r11} A. A. Osmanzade. {\Rus{Свойства булевых функций, представляющих изображения на ячеистом экране}} {[}Properties of Boolean functions representing images on a cellular screen{]}. Master's thesis, Faculty of Applied Mathematics, Baku Branch of Lomonosov Moscow State University, Baku, 2014. In Russian.
+
+\bibitem{r12} The On-Line Encyclopedia of Integer Sequences. OEIS Foundation. \url{https://oeis.org}.
+
+\bibitem{r13} A. Golovnev, M. Göös, D. Reichman and I. Shinkar. \emph{String Matching: Communication, Circuits, and Learning}. APPROX/RANDOM 2019, LIPIcs 145, 56:1--56:20. \href{https://doi.org/10.4230/LIPIcs.APPROX-RANDOM.2019.56}{DOI}. \href{https://arxiv.org/abs/1709.02034}{Full paper}.
+
+\bibitem{r14} S. Chakraborty. \emph{On the Sensitivity of Cyclically-Invariant Boolean Functions}. \href{https://arxiv.org/abs/cs/0501026}{arXiv:cs/0501026}.
+
+\bibitem{r15} A. Drucker. \emph{Block Sensitivity of Minterm-Transitive Functions}. \href{https://arxiv.org/abs/1001.2052}{arXiv:1001.2052}.
+
+\bibitem{r16} D. Bevan. \href{https://oeis.org/A162677}{Sequence A162677}. The On-Line Encyclopedia of Integer Sequences, 2009.
+
+\bibitem{r17} D. Bevan. \href{https://oeis.org/A163437}{Sequence A163437}. The On-Line Encyclopedia of Integer Sequences, 2009.
+
+\bibitem{r18} B. Aspvall, M. F. Plass and R. E. Tarjan. \emph{A linear-time algorithm for testing the truth of certain quantified Boolean formulas}. Information Processing Letters 8 (1979), 121--123. \href{https://doi.org/10.1016/0020-0190(79)90002-4}{DOI}.
+
+\bibitem{r19} E. Allender, L. Hellerstein, P. McCabe, T. Pitassi and M. Saks. \emph{Minimizing Disjunctive Normal Form Formulas and \(AC^0\) Circuits Given a Truth Table}. SIAM J. Comput. 38 (2008), 63--84. \href{https://doi.org/10.1137/060664537}{DOI}.
+\end{thebibliography}
+\endgroup
+
+\section*{Appendix A. Recognition and dictionary minimization}\label{appendix-a.-recognition-and-dictionary-minimization}
+\addcontentsline{toc}{section}{Appendix A. Recognition and dictionary minimization}
+
+For a truth table we can check the candidate of \hyperref[thm:1]{Theorem~1} without reading any bit twice. For a DNF, the cost of checking it depends on the maximum number of literals in a term.
+
+\topic{Validating a shift list.} The extra \(O(dW)\) operations in \hyperref[sec:3]{Section~3} suffice on a RAM with an uninitialized array \(J\) of \(n\) words. Check each shift's coordinates and compute its index \(j\) in the product of feasible intervals. Keep the indices already encountered in a list \(L\). Reject a duplicate exactly when \(1\le J[j]\le |L|\) and \(L[J[j]]=j\). Otherwise append \(j\) and set \(J[j]=|L|\). The second test makes clearing \(J\) unnecessary.
+
+\Needspace{4\baselineskip}
+\begin{proposition}[Recognition from a truth table]\label{thm:13}
+
+Given the side lengths of the rectangular grid \(X\) and the \(2^n\) bits of a truth table, we can decide membership in \(\mathcal R\) and recover the normalized description of a member in \(O(d+2^n)\) word operations with \(O(n)\) auxiliary words. With random access we read each bit at most once. The bounds also hold for \(\mathcal S\) and \(\mathcal I\).
+
+\end{proposition}
+
+\proofheading{Proof.} We use a random-access machine with words of \(\Theta(n+\log(d+1))\) bits. Each word operation and each probe of a single table bit costs one unit. Number the cells in lexicographic order and use the \(n\) bits of a support as its table address. The order of the probes depends on the answers.
+
+\topic{Finding the extreme layers.} Read layers in order of increasing weight. Stop after completing the first layer containing a one. If none exists, reject. Let \(p\) be this first weight and store the accepted supports there. Next read layers from weight \(n\) down to \(p+1\), again stopping after the first layer containing a one. Write \(q\) for its weight. If no such layer exists, take \(q=p\) and reuse the stored supports. The accepted supports at \(p\) and the complements of those at \(q\) give \(\mathcal L(f)\)~and~\(\mathcal H(f)\). Reject as soon as either list exceeds \(n\) members, since the position of one prescribed cell determines the shift and hence \(W\le n\).
+
+To visit a layer of weight \(k\), extend binary prefixes in depth-first order. Retain a prefix of length \(j\) and weight \(w\) exactly when \(w\le k\le w+n-j\). Testing both children costs constant time. Each prefix occurs in at most \(n-j+1\) layer traversals, so the number of retained prefixes over all layers is at most \[
+ \sum_{j=0}^n 2^j(n-j+1)<4\cdot 2^n.
+\]
+
+\topic{Forming the candidate.} If one list consists of the empty set, pair it with every member of the other list. Otherwise sort both lists by first cell and pair sets of equal rank, rejecting ties or unequal lengths. Check that each pair consists of disjoint sets with nonempty union and that normalization gives a common template with distinct feasible shifts. Reject on any failure. By §2 this candidate has precisely the observed extreme families, so it agrees with the table on both extreme layers and outside \([p,q]\). For \(\mathcal S\) also require \(T=\mathcal T(D)\), and for \(\mathcal I\) require in addition \(D=Q(D)\).
+
+\topic{Testing the remaining entries.} For each cell \(i\) and colour \(c\) prepare a word \(C_{i,c}\) with one bit per shift in \(T\). Set the bit if the placement permits colour \(c\) at \(i\). A free cell permits both colours. Traverse the full binary tree of images in depth-first order, keeping the prefix, its weight and a word \(S\) of possible shifts. Initially all \(W\) bits of \(S\) are set. On assigning colour \(c\) to cell \(i\), pass \(S\mathbin{\&}C_{i,c}\) to the child, where \(\mathbin{\&}\) denotes bitwise AND.
+
+At a leaf the surviving shifts are exactly the matches. For weights strictly between \(p\) and \(q\), read the table bit and compare it with \([S\ne0]\). Even a branch with \(S=0\) must be checked for erroneous ones. Reject on disagreement and otherwise return the candidate after the traversal. These probes are disjoint from the earlier ones. The tree has \(2^{n+1}-1\) vertices and each takes constant work.
+
+\topic{Storage.} Each traversal needs a stack of depth at most \(n+1\). Each support and each \(C_{i,c}\) fits in one word. In the initial scan of the dimensions omit axes of length one, retaining at most \(\log_2 n\) axes. Store a shift \(v\) by its index in \(X\) and a normalized offset \(a\) by the index of \(a+(1,\ldots,1)\). Decode coordinates one cell at a time. On omitted axes the template coordinates are zero and the shift coordinates one. This convention also covers \(n=1\). Thus the lists, candidate and working storage together occupy \(O(n)\) words. After the \(O(d)\) scan, sorting, normalization and preparation of the words \(C_{i,c}\) take polynomial time in \(n\), hence \(O(2^n)\) with an absolute constant valid also for small \(n\). \qed
+
+\topic{Optimal number of probes.} For each of the three classes an exact deterministic test must read all \(2^n\) bits on the zero table, even with known dimensions. Changing any one bit to one gives the table of a full-screen patch. Now allow a randomized test with error probability at most \(\varepsilon\) on every table, where \(0\le\varepsilon<1/2\). Use the same random choices on these two inputs. If the differing bit is skipped, at least one decision is wrong. The probability of skipping it is therefore at most \(2\varepsilon\). Summing the probabilities of reading the individual bits gives a lower bound of \((1-2\varepsilon)2^n\) on the expected number of probes on the zero table. This worst-case expectation is attained by running the exact test with probability \(1-2\varepsilon\) and guessing fairly otherwise.
+
+\Needspace{4\baselineskip}
+\begin{proposition}[DNF input]\label{thm:14}
+
+Suppose the cells are listed explicitly. The width of a DNF is the maximum number of literals in a term. For each of \(\mathcal I,\mathcal S,\mathcal R\) and \(\mathcal M\mathcal V\), membership is decidable in polynomial time when each term of the input DNF has at most two literals. Allowing three literals makes each problem coNP-complete even on a row. Membership in \(\mathcal V\) is decidable in polynomial time at any width.
+
+\end{proposition}
+
+\proofheading{Proof.} Remove contradictory terms and repeated literals. If no term remains, the function is zero and belongs only to \(\mathcal M\mathcal V\) among these five classes.
+
+\Needspace{5\baselineskip}
+\topic{Single-template searches.} The least number of positive literals in a term equals the minimum accepted weight. Indeed, setting just those variables to one satisfies the term, and every accepted support contains the positive variables of some term. Thus the distinct sets of positive variables attaining this minimum give \(\mathcal L(f)\). The sets of negative variables of minimum size give \(\mathcal H(f)\) by colour symmetry. We can now construct the candidate and check the restrictions on its mask and shifts in polynomial time. If this succeeds, one image witnessing disagreement certifies nonmembership. This puts all three problems in coNP.
+
+Suppose the input has width at most two. Reject if \(|D|>2\), since the extreme weights require at least \(|A|\) positive and \(|B|\) negative literals in every term. For \(|D|\le2\) both DNFs have width at most two. Test equivalence by checking implication in both directions. Conjoin each term of the first DNF in turn with the negation of the second. The implication holds exactly when every resulting formula is unsatisfiable.
+
+Each test is an instance of 2-SAT, decidable in linear time \cite{r18}.
+
+\topic{Whole figures.} For \(\mathcal M\mathcal V\) check rejection of the empty support. By §3 any other failure has~a~witness \[
+ z\in X-X,\qquad E\subseteq X\cap(X-z),\qquad f(E)=1,\quad f(E+z)=0 .
+\] This gives membership in coNP. There are at most \(n^2\) displacements to consider. For each, try every term that could witness \(f(E)=1\). Use variables only on \(X\cap(X-z)\), putting zeros elsewhere. In the translated image the bit at \(i\) is the original bit at \(i-z\) if present and zero otherwise. When the input has width at most two, the chosen term together with \(\neg f(E+z)\) again gives a 2-SAT test.
+
+For \(\mathcal V\) all accepted images have one weight. A term leaving a cell free accepts images of two different weights. Thus every term must specify a complete image. Remove duplicates, require the first support to be nonempty and compare the list with all its fitting translates. There are at most \(n\) such translates.
+
+\topic{Hardness.} The complement of 3-SAT \cite{r10} is coNP-complete. Pad any shorter nonempty clause by repeating a literal. We reduce from unsatisfiability of a 3-CNF \(\Psi(x)=\bigwedge_{j=1}^k(a_j\lor b_j\lor c_j)\). Arrange the variables in a row in the order \(z,w,x_1,\ldots,x_m,y_1,\ldots,y_k,u\), with all variables other than \(x_1,\ldots,x_m\) fresh. Use the DNF \(f=\neg\Phi\), where \[
+ \begin{aligned}
+ \Phi={}&\bigwedge_{t\ne z}(z\lor\neg t)\ \land\ (\neg z\lor w)\ \land\ (\neg z\lor\neg u)\\
+ &{}\land\bigwedge_{j=1}^k
+ [(\neg z\lor a_j\lor y_j)\land(\neg y_j\lor b_j\lor c_j)] .
+ \end{aligned}
+\] Here \(t\) ranges over the other variables of the row. Negating the clauses gives one term per clause, each of width at most three.
+
+For \(z=0\) only the all-zero word satisfies \(\Phi\). For \(z=1\) we need \(w=1\) and \(u=0\). The remaining pair of clauses for each \(j\) admits a value of \(y_j\) precisely when \(a_j\lor b_j\lor c_j\) holds. If \(\Psi\) is unsatisfiable, \(f\) accepts exactly the nonempty supports. This is full search for a single black cell and is also a union of whole-figure classes.
+
+If \(\Psi\) is satisfiable, \(f\) rejects a word \(11xy0\). Moving its black cells one step to the right gives \(011xy\), which is accepted since it begins with zero but has a nonempty support. Hence \(f\notin\mathcal M\mathcal V\). It rejects the empty support and accepts all singletons and the full screen. Thus the only candidate in \(\mathcal R\) is full search for a single black cell, which accepts \(11xy0\). This excludes all three search classes and completes the reduction. \qed
+
+\Needspace{24\baselineskip}
+\begin{proposition}[Dictionary minimization]\label{thm:15}
+
+Fix either \(\mathcal S\) or \(\mathcal R\) as the class of rules. Given the side lengths, a full truth table and a nonnegative integer \(k\) in binary, deciding whether a dictionary of at most \(k\) rules represents the function is NP-complete even on a row.
+
+\end{proposition}
+
+\proofheading{Proof.} Full-screen patches suffice to list the accepted images. A yes instance therefore has a certificate of at most \(\min(k,2^n)\) rules. Each rule has at most \(n\) prescribed cells and at most \(n\) feasible shifts. We can check the descriptions and evaluate their disjunction on every image in time polynomial in the input length.
+
+We reduce from Min-DNF \cite[§§2--3]{r19}, which asks whether \(k\) terms suffice for a function given by its full truth table. Given \(f\) on \(m\) variables, put the variables \(y,x_1,\ldots,x_m,z\) in this order on a row and set \[
+ F(y,x,z)=y\land f(x)\land z .
+\] The table grows fourfold and \(k\) stays unchanged. We allow the empty disjunction for zero and the empty conjunction for one.
+
+Adjoin \(y\) and \(z\) to each consistent term of a DNF for \(f\). Each new term spans the row and hence gives a full search with one placement. Conversely, in any dictionary for \(F\), each placement term is satisfiable and implies \(F\) because the dictionary is a disjunction. It must contain the positive literals \(y\) and \(z\), since otherwise it could hold with an endpoint set to zero. Its mask spans the row, so even a rule with specified shifts has exactly one feasible placement. Setting \(y=z=1\) leaves one term per rule. Thus the minimum dictionary size in either class equals the minimum number of terms for \(f\). \qed
+
+For a rectangular patch, spanning the row fixes every interior cell as well. On these instances the minimum number of patches is therefore \(|f^{-1}(1)|\).
+
+\section*{Appendix B. DNF minima and special counts}\label{appendix-b.-dnf-minima-and-special-counts}
+\addcontentsline{toc}{section}{Appendix B. DNF minima and special counts}
+
+\textbf{When is a shortest DNF unique?} Identify terms with sets of literals, ignoring order and repetition. Discard contradictory terms. Here only the number of terms is minimized. By \hyperref[thm:3]{Corollary~3} any DNF with \(W\) terms has one strengthening of each \(K_u\), possibly \(K_u\) itself. If both colours occur, the two supports \(A+u\) and \(X\setminus(B+u)\) match only at \(u\), by \hyperref[thm:1]{Theorem~1} and distinctness of the translates of each nonempty colour class. The same term must cover both. They differ at every free cell, so no additional literal is possible.
+
+For a black-only template there is more than one shortest DNF exactly when \[
+ (D+v)\setminus(D+u)=\{i\}\qquad\text{for some }u,v\in T.
+\] Indeed, one can then add \(\neg x_i\) to \(K_u\), since \(K_v\) covers all the lost inputs. Conversely, a strict strengthening covering \(D+u\) can add only negative literals. For any one of them, say \(\neg x_i\), another term must cover \((D+u)\cup\{i\}\). Its placement is distinct from \(D+u\) and has the same size, proving the condition. Exchanging colours treats the white-only case. The simplest example is \(x_1\lor x_2=x_1\lor(\neg x_1\land x_2)\).
+
+\topic{Approximation by at most \(r\) figures.} For any Boolean function \(f\) put \(Y=f^{-1}(1)\). For each translation class \(C\) of nonempty supports put \(a_C=\sum_{E\in C}f(E)\). List the positive values of \(2a_C-|C|\) in nonincreasing order \(p_1,\ldots,p_k\). The minimum number of disagreements between \(f\) and a dictionary of at most \(r\) figures is \[
+ |Y|-\sum_{j=1}^{\min(r,k)}p_j,\qquad r\in\mathbb Z_{\ge0}.
+\] Without a size bound the minimum is \[
+ f(\varnothing)+\sum_C\min\{a_C,|C|-a_C\}.
+\]
+
+Adding a class \(C\) replaces \(a_C\) errors by \(|C|-a_C\). Distinct classes are disjoint, so one takes the largest positive gains up to the budget. The empty support is always rejected. Grouping all nonempty supports by their normalized forms takes polynomial time in the truth-table length. For \(01\) on three cells, the singleton class and the class \(\{011,110\}\) each force one error, giving a minimum of two.
+
+\topic{A single row.} On a row of length \(n\) we have \(H_c(1)=c-1\) and \(H_c(h)=(c-1)^2c^{h-2}\) for \(h\ge2\), since both endpoints must be occupied. Summing yields \[
+\begin{gathered}
+ \mathsf{v}=2^{n-1},\quad \mathsf{m}=2^{2^{n-1}},\quad \mathsf{i}=2^{n+1}-2,\quad
+ \mathsf{a}=2\cdot3^{n-1},\quad \mathsf{r}=2(3^n-2^n),\\
+ \mathsf{b}=2^{\max(n-2,0)},\qquad \mathsf{g}=(3^{n-1}+1)/2.
+\end{gathered}
+\]
+
+In the binary substring model \cite[Definition 6]{r13} with length bound \(n\), the empty pattern adds the constant one, raising \(\mathsf i\) to \(2^{n+1}-1\).
+
+For \(\mathsf{r}\) we also have \(\mathsf{r}_n=2\mathsf{r}_{n-1}+\mathsf{a}_n\), \(\mathsf{r}_1=2\), by substituting \(\mathsf{r}_{n-1}=2(3^{n-1}-2^{n-1})\) and \(\mathsf{a}_n=2\cdot3^{n-1}\). For \(\mathsf{g}\) a box of length \(h\ge2\) must have both ends black, and its interior gives \(G(h)=3^{h-2}\). As integer sequences, \(\mathsf a\), \(\mathsf r\) and \(\mathsf g\) coincide with entries A025192, A056182 and A007051 of the OEIS \cite{r12}, the last at index \(n-1\).
+
+On a square, the two counts \(\mathsf v\) and \(\mathsf b\) occur in Bevan's entries \cite{r16,r17} for fixed polyominoes, allowing disconnected sets. The first counts figures that fit, the second those whose box is the entire square. \hyperref[thm:5]{Proposition~5} identifies the latter with the intersection of two function classes.
+
+\topic{Membership patterns on rectangles.} The five bits refer in order to \(\mathcal V,\mathcal M\mathcal V,\mathcal I,\mathcal S,\mathcal R\). Let \(x,y\) be opposite corners of \(X\). Unless restricted explicitly all feasible shifts are allowed. Unspecified template cells are free.
+
+\begin{table}[htbp]
+\centering\small\renewcommand{\arraystretch}{1.13}
+\setlength{\tabcolsep}{4pt}
+\caption{Joint membership patterns on rectangular screens.}\smallskip\label{table:4}
+\begin{tabular}{@{}lrlrr@{}}
+\toprule
+Bits & Count & Example & Min. $n$ & Count on $2\times3$ \\
+\midrule
+11111 & $\mathsf{b}$ & All cells black & 1 & $32$ \\
+11000 & $\mathsf{v}-\mathsf{b}$ & Exactly one black cell & 2 & $12$ \\
+01111 & $\mathsf{v}-\mathsf{b}$ & At least one black cell & 2 & $12$ \\
+01011 & $\mathsf{g}-\mathsf{v}$ & Both $x,y$ black & 3 & $156$ \\
+01000 & $\mathsf{m}-\mathsf{v}-\mathsf{g}+\mathsf{b}$ & Constant zero & 1 & $2^{44}-212$ \\
+00111 & $\mathsf{i}-\mathsf{v}$ & At least one white cell & 1 & $54$ \\
+00011 & $\mathsf{a}-\mathsf{g}-\mathsf{i}+\mathsf{v}$ & Both $x,y$ white & 3 & $376$ \\
+00001 & $\mathsf{r}-\mathsf{a}$ & Only corner $x$ tested for black & 2 & $340$ \\
+00000 & $\mathsf{u}-\mathsf{m}-\mathsf{r}+\mathsf{g}$ & Constant one & 1 & $2^{64}-2^{44}-770$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Row 01000 includes constant zero, given by the empty dictionary of figures. Every search with a nonempty set of allowed shifts accepts some image.
+
+Subtract intersections using \(\mathcal V\subseteq\mathcal M\mathcal V\), \(\mathcal I\subseteq\mathcal S\subseteq\mathcal R\) and \hyperref[thm:4]{Theorem~4}. For \(n\ge3\) the opposite corners span the screen but leave a cell free. Thus the uniqueness argument excludes a rectangular mask for both two-corner examples. For \(n\ge2\) the test of one fixed corner allows only one of the \(n\) feasible shifts of the one-cell template. The other examples follow from \hyperref[sec:3]{Section~3}. Each works on every rectangular screen with at least the indicated number of cells. On one or two cells all masks fill their boxes, so \(\mathcal I=\mathcal S\). On one cell also \(\mathcal S=\mathcal R\) and \(\mathcal V=\mathcal M\mathcal V\cap\mathcal R\). The three-cell row gives counts \(2,2,2,1,9,10,3,20,207\) in table order. For \(2\times3\) the counts sum to \(2^{64}\).
+
+For \(n\ge3\) the inclusions on a rectangular screen are strict. \hyperref[table:4]{Table~4} also rules out inclusions between the two chains below \(\mathcal U\).
+
+\[
+\begin{gathered}
+ \mathcal V\subsetneq\mathcal M\mathcal V\subsetneq\mathcal U,\\
+ \mathcal I\subsetneq\mathcal S\subsetneq\mathcal R\subsetneq\mathcal U .
+\end{gathered}
+\]
+
+\section*{Appendix C. Proofs of the estimates in §6}\label{appendix-c.-proofs-of-the-estimates-in-6}
+\addcontentsline{toc}{section}{Appendix C. Proofs of the estimates in §6}
+
+\subsection{C.1. Uniform bounds}\label{c.1.-uniform-bounds}
+
+\proofheading{Proof of \hyperref[thm:10]{Theorem~10}.} Number a longest axis first and omit unit axes. Let \(q\) axes remain. A box with sides \(h\) loses \(\Delta=n-B_h\) cells. Its \(p(h)\) placements satisfy \(B_h+p(h)-1\le n\). Indeed, place the box at the lower corner of \(X\). Its lexicographically last cell moves to a distinct later cell at each other placement. Thus the contribution of the box to \(\mathsf r/3^n\) is at most \(3^{-\Delta}2^{p(h)}\le2\beta^\Delta\). This bound also holds for \(\mathsf i/2^n\).
+
+\topic{Transverse sides.} Suppose \(\prod_{i>1}h_i=t-a<t\). Choose a longest transverse axis of \(X\), of length \(L\). Shortening any transverse side loses at least \(t/L\) cells, so \(a\ge t/L\). There are at most \(t/L\) choices for the other transverse lengths, after which the product determines the remaining length. For \(h_1=N-j\) we have \(\Delta=Na+j(t-a)\ge Na+j\). Hence all boxes with a smaller cross-section together contribute at most \[
+ 2\sum_{a\ge1}a\sum_{j\ge0}\beta^{Na+j}
+ =\frac{6\beta^N}{(1-\beta^N)^2}<20\beta^N,
+\] since \(6/(1-4/9)^2<20\). For \(t=1\) there are no such boxes.
+
+\topic{Longitudinal shifts.} Boxes of full cross-section contribute \(\sum_{j=0}^{N-1}\lambda^j\) to \(\mathsf i/2^n\). For \(\mathsf r\) use the dual formula of §5. Let \(b_\ell\) count the normalized shift sets on the first axis whose smallest enclosing interval has \(\ell\) cells. Both endpoints must occur, so \(b_1=1\) and \(b_\ell=2^{\ell-2}\) for \(\ell\ge2\). The template has \(t(N-\ell+1)\) available cells and must prescribe at least one of them. Thus the contribution to \(\mathsf r/3^n\) is \[
+ \sum_{\ell=1}^N b_\ell(\mu^{\ell-1}-\mu^N)
+ =\frac{(1-\mu)(1-(2\mu)^N)}{1-2\mu}.
+\] Every other shift set requires a shorter mask box on some transverse axis. This proves the bounds on both remainders.
+
+For \(t=1\) both remainders vanish. For \(t\ge2\) each remainder strictly exceeds the loss from truncation. Indeed, the box with sides \(N,1,\ldots,1\) gives \[
+ E_{\mathsf i}\ge2^{N-n}>\frac{\lambda^N}{1-\lambda}.
+\] For each one-cell template choose a nonempty set of longitudinal starts at each of two fixed transverse positions. By uniqueness, \[
+ 3^nE_{\mathsf r}\ge2(2^N-1)^2>2\cdot2^N
+ \ge3^n\frac{1-\mu}{1-2\mu}(2\mu)^N .
+\]
+
+\topic{Faces.} For \(q\ge2\) each face parallel to the first axis has at least \(N2^{q-2}\) cells. For \(0<z\le\beta\), \[
+ (q-1)z^{N2^{q-2}}\le z^N,
+\] since \(2^{q-2}-1\ge q-2\) and \((q-1)(4/9)^{q-2}\le1\). For \(q=1\) there are no such faces. In a uniform labelling with \(c\) symbols the first layer contains an occupied cell with probability \(1-c^{-t}\). The other lower faces reduce this probability by at most \(c^{-N}\). By §5, \[
+ -2^{-N}\le\frac{\mathsf v}{2^n}-(1-\lambda)\le0,\qquad
+ -3^{-N}\le\frac{\mathsf a}{3^n}-(1-\mu)\le0.
+\]
+
+For \(\mathsf g\) we need only full searches, by \hyperref[thm:4]{Theorem~4}. Place each normalized template at the lower corner of \(X\) and leave the exterior free. A representable search requires black in the first layer and in the last layer containing any prescription. This condition suffices if black also meets every face parallel to the first axis, by §3. Writing \(j\) for the number of trailing free layers, the probability of the condition alone is \[
+ (1-\rho)^2\sum_{j=0}^{N-2}\mu^j+(1-\rho)\mu^{N-1}
+ =\frac{(1-\rho)^2}{1-\mu}+\frac{(1-\rho)(\rho-\mu)}{1-\mu}\mu^{N-1}.
+\] The two layers coincide for \(j=N-1\). The last term on the right lies between zero and \(\rho\mu^{N-1}\le\beta^N\). By the face bound the probability on the left differs from \(\mathsf g/3^n\) by a loss between zero and \(2\beta^N\). Thus the absolute error for \(\mathsf g/3^n\) is at most \(2\beta^N\). \qed
+
+\subsection{C.2. Growing cross-sections}\label{c.2.-growing-cross-sections}
+
+Let \(t\to\infty\). For \(N\ge t\) all five limits follow from \hyperref[thm:10]{Theorem~10}. For \(N<t\) there are \(n=Nt<t^2\) choices of box dimensions. Every proper box loses at least \(t\) cells, so together they contribute at most \(2n\beta^t=o(1)\) to either \(\mathsf i/2^n\) or \(\mathsf r/3^n\). Since \(q\le1+\log_2 t\), a uniform ternary labelling misses black on some face with probability at most \(2q\beta^t=o(1)\). Thus the full box alone gives asymptotically one in all five counts, using the analogous binary bound for \(\mathsf v\).
+
+\subsection{C.3. First corrections}\label{c.3.-first-corrections}
+
+\proofheading{Proof of \hyperref[thm:11]{Corollary~11}.} Include unit axes. Two faces on distinct axes cover \(f_i+f_j-n/(n_i n_j)\ge e\) cells, since \(1-(1-1/n_i)(1-1/n_j)\ge1-(1-1/N)^2\). Opposite faces cover \(2f_i\) cells for \(n_i>1\) and \(n\) otherwise, both at least \(e\). The first two inclusion-exclusion bounds on empty lower faces give \(\mathsf a/3^n=1-S_3+O_d(3^{-e})\).
+
+Black on all screen faces suffices for representation. Conversely, in a normalized representable search a face missing black must be entirely free, since the black set spans the mask box. Only upper faces can be entirely free. Their total probability is at most \(d3^{-t}\). Applying the same inclusion-exclusion bounds to all faces missing black gives \[
+ 1-\mathsf g/3^n=2S_\beta+O_d(\beta^e+3^{-t})
+                 =2S_\beta+O_d(\beta^e).
+\]
+
+For partial searches put \(k_i=n_i-h_i\), \(K=\sum_i k_i\). By §5, \[
+ \frac{\mathsf r-\mathsf a}{3^n}
+ =\sum_h 3^{-n}H_3(h)(2^{p(h)}-2).
+\] The full box contributes zero. For \(K=1\) removing a layer perpendicular to axis \(i\) gives \(p(h)=2\) and \(\Delta=f_i\). The removed layer and any face of the remaining box together cover at least \(e\) cells by the preceding calculation. Replacing \(H_3(h)\) by \(3^{B_h}\) therefore gives \(2\cdot3^{-f_i}\) with error \(O_d(3^{-e})\). Unit axes admit no shortening, and their formal terms are \(O_d(3^{-n})\).
+
+For \(2\le K\le6d\) we have \(\Delta\ge e\) by considering two removed layers. Both the number of boxes and \(p(h)\) are bounded in terms of \(d\). For \(K>6d\) use \(\Delta\ge\max_i k_i f_i\ge Kt/d\). By C.1 the~tail~is~at~most \[
+ \sum_{K>6d}2(K+1)^d\beta^{Kt/d}
+ =O_d(\beta^{6t})=O_d(3^{-2t}),
+\] since after factoring out \(\beta^{6t}\) the series is bounded by its value at \(t=1\), and \(\beta^6<1/9\). Thus \((\mathsf r-\mathsf a)/3^n=2S_3+O_d(3^{-e})\). Both \(\mathsf a/3^n\) and \(\mathsf r/3^n\) are \(1+O_d(3^{-t})\). Changing denominators costs \(O_d(3^{-2t})\) in the fraction of partial searches and \(O_d(3^{-t})\) in the representable fraction. These errors suffice since \(e\le2t\) and \(3^{-t}\le\beta^{2t}\). \qed
+
+\topic{Dependence on dimension.} On \([2]^d\) the two one-cell templates give \(2(2^n-2)\) partial searches. Each other proper box has volume \(2\le B\le n/2\) and \(n/B\) placements. \mbox{Convexity} of \mbox{\(B\log3+(n/B)\log2\)} gives \(3^B2^{n/B}\le9\cdot3^{n/2}\) by checking the endpoints. There are fewer than \(n\) such boxes. Since \(\mathsf r\sim3^n\), the fraction of partial searches is asymptotic to \(2(2/3)^n\), larger than \(2d3^{-n/2}\) by an unbounded factor.
+
+\end{document}

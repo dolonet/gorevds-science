@@ -1,0 +1,670 @@
+Grid.theorem1_weights {G : Type} [AddCommGroup G] [DecidableEq G] {X A B T : Finset G} (h : Grid.Valid X A B T) :
+  (∃ E ∈ Grid.table X A B T, E.card = A.card) ∧
+    (∃ E ∈ Grid.table X A B T, E.card = X.card - B.card) ∧
+      ∀ E ∈ Grid.table X A B T, A.card ≤ E.card ∧ E.card ≤ X.card - B.card
+Grid.theorem1_lower {G : Type} [AddCommGroup G] [DecidableEq G] {X A B T E : Finset G} (h : Grid.Valid X A B T) :
+  Grid.Lower (Grid.table X A B T) E ↔ E ∈ Finset.image (Grid.shift A) T
+Grid.theorem1_upper {G : Type} [AddCommGroup G] [DecidableEq G] {X A B T E : Finset G} (h : Grid.Valid X A B T) :
+  Grid.Upper X (Grid.table X A B T) E ↔ E ∈ Finset.image (Grid.shift B) T
+Grid.absent_layer {G : Type} [AddCommGroup G] [DecidableEq G] {T : Finset G} (t : T.Nonempty) :
+  Finset.image (Grid.shift ∅) T = {∅}
+Grid.theorem1_size {G : Type} [AddCommGroup G] [DecidableEq G] {X A B T : Finset G} (o : Grid.Anchor G)
+  (h : Grid.Valid X A B T) : max (Finset.image (Grid.shift A) T).card (Finset.image (Grid.shift B) T).card = T.card
+Grid.theorem1_recovery {G : Type} [AddCommGroup G] [DecidableEq G] {X A B T S P Q : Finset G} (o : Grid.Anchor G)
+  (h : Grid.Valid X A B T) (k : Grid.Valid X P Q S) (n : o.loc (A ∪ B) = 0) (m : o.loc (P ∪ Q) = 0)
+  (lo : Grid.Lower (Grid.table X A B T) = Grid.Lower (Grid.table X P Q S))
+  (hi : Grid.Upper X (Grid.table X A B T) = Grid.Upper X (Grid.table X P Q S)) : A = P ∧ B = Q ∧ T = S
+Grid.Isolation.isolation {G : Type} [LinearOrderedAddCommGroup G] {X A B T : Finset G} {u : G} (h : Grid.Valid X A B T)
+  (hu : u ∈ T) : ∃ E, Grid.Isolation.Witness X A B T u E
+Grid.Isolation.Witness.restrict {G : Type} [LinearOrderedAddCommGroup G] {X A B T E : Finset G} {u : G}
+  (w : Grid.Isolation.Witness X A B T u E) (hu : u ∈ T) {F : Finset G}
+  (hf : Grid.Isolation.AgreeOff (Grid.shift (A ∪ B) u) E F) : Grid.Search A B T F ↔ Grid.Matches A B u F
+Grid.Isolation.integer_isolation {d : ℕ} {X A B T : Finset (Fin d → ℤ)} {u : Fin d → ℤ} (h : Grid.Valid X A B T)
+  (hu : u ∈ T) :
+  ∃ E ⊆ X,
+    Grid.Matches A B u E ∧
+      ∀ (F : Finset (Fin d → ℤ)), (∀ x ∉ Grid.shift (A ∪ B) u, x ∈ F ↔ x ∈ E) → ∀ v ∈ T, Grid.Matches A B v F → v = u
+Grid.Isolation.essential_iff {G : Type} [LinearOrderedAddCommGroup G] {X A B T : Finset G} {x : G}
+  (h : Grid.Valid X A B T) : Grid.Isolation.Essential X (Grid.Search A B T) x ↔ x ∈ Grid.Isolation.cells (A ∪ B) T
+Grid.Isolation.cellBounds {G : Type} [LinearOrderedAddCommGroup G] {X A B T : Finset G} (h : Grid.Valid X A B T) :
+  (A ∪ B).card + T.card - 1 ≤ (Grid.Isolation.cells (A ∪ B) T).card ∧
+    (Grid.Isolation.cells (A ∪ B) T).card ≤ min X.card (T.card * (A ∪ B).card)
+Grid.Isolation.placementDNF {G : Type} [LinearOrderedAddCommGroup G] {X A B T : Finset G} (h : Grid.Valid X A B T) :
+  Grid.Isolation.Represents X A B T T (Grid.Isolation.placed A B)
+Grid.Isolation.placementCost {G : Type} [LinearOrderedAddCommGroup G] {X A B T : Finset G} (h : Grid.Valid X A B T) :
+  ∑ u ∈ T, (Grid.Isolation.placed A B u).width = T.card * (A ∪ B).card
+Grid.Isolation.dnf_bounds {G : Type} [LinearOrderedAddCommGroup G] {X A B T : Finset G} {ι : Type} [DecidableEq ι]
+  {I : Finset ι} {R : ι → Grid.Isolation.Term G} (h : Grid.Valid X A B T) (r : Grid.Isolation.Represents X A B T I R) :
+  T.card ≤ I.card ∧ T.card * (A ∪ B).card ≤ ∑ i ∈ I, (R i).width
+Grid.Isolation.dnf_unique {G : Type} [LinearOrderedAddCommGroup G] {X A B T : Finset G} {ι : Type} [DecidableEq ι]
+  {I : Finset ι} {R : ι → Grid.Isolation.Term G} (h : Grid.Valid X A B T) (r : Grid.Isolation.Represents X A B T I R)
+  (c : ι → ℕ) (cw : ∀ i ∈ I, (R i).width ≤ c i) (eq : ∑ i ∈ I, c i = T.card * (A ∪ B).card) :
+  Grid.Isolation.Canonical A B T I R ∧ ∀ i ∈ I, (R i).width = c i
+Grid.Isolation.uniquePrime {G : Type} [LinearOrderedAddCommGroup G] {X A B T E : Finset G} {u : G}
+  (h : Grid.Valid X A B T) (hu : u ∈ T) (w : Grid.Isolation.Witness X A B T u E) :
+  Grid.Isolation.Prime X (Grid.Search A B T) (Grid.Isolation.placed A B u) ∧
+    ∀ (t : Grid.Isolation.Term G),
+      Grid.Isolation.Prime X (Grid.Search A B T) t → t.holds E → t = Grid.Isolation.placed A B u
+Grid.dictionary_invariant {G : Type} [AddCommGroup G] [DecidableEq G] {X : Finset G} {f : Finset (Finset G)}
+  (hs : ∀ E ∈ f, E ⊆ X) : Grid.Dictionary X f ↔ Grid.Invariant X f
+Grid.theorem4 {G : Type} [AddCommGroup G] [DecidableEq G] {X A B T : Finset G} (o : Grid.Anchor G)
+  (h : Grid.Valid X A B T) :
+  Grid.Dictionary X (Grid.table X A B T) ↔ A.Nonempty ∧ T = Grid.fits X (A ∪ B) ∧ Grid.fits X (A ∪ B) = Grid.fits X A
+Grid.theorem4_layer {G : Type} [AddCommGroup G] [DecidableEq G] {X A B T : Finset G} (o : Grid.Anchor G)
+  (h : Grid.Valid X A B T) :
+  Grid.Dictionary X (Grid.table X A B T) ↔ ∃ U, U.Nonempty ∧ Finset.image (Grid.shift A) T = Grid.figure X U
+Grid.theorem4_rectangle {ι : Type} [Fintype ι] [DecidableEq ι] {A B T : Finset (ι → ℤ)} {n : ι → ℤ}
+  (h : Grid.Valid (Grid.screen n) A B T) :
+  Grid.Dictionary (Grid.screen n) (Grid.table (Grid.screen n) A B T) ↔
+    A.Nonempty ∧ T = Grid.fits (Grid.screen n) (A ∪ B) ∧ Grid.hull A = Grid.hull (A ∪ B)
+Grid.cardinal_test {ι : Type} [Fintype ι] [DecidableEq ι] {n : ι → ℤ} {A B T : Finset (ι → ℤ)}
+  (h : Grid.Valid (Grid.screen n) A B T) (hl : Grid.low (A ∪ B) = 0) :
+  Grid.Dictionary (Grid.screen n) (Grid.table (Grid.screen n) A B T) ↔
+    A.Nonempty ∧ T.card = Grid.places n (Grid.sides (A ∪ B)) ∧ Grid.hull A = Grid.hull (A ∪ B)
+Grid.failure_certificate {G : Type} [AddCommGroup G] [DecidableEq G] {A B X T : Finset G} (o : Grid.Anchor G)
+  (h : Grid.Valid X A B T) (hf : ¬Grid.Dictionary X (Grid.table X A B T)) :
+  A = ∅ ∧ ∅ ∈ Grid.table X A B T ∨
+    A.Nonempty ∧
+      ∃ v ∈ T, ∃ u ∈ Grid.fits X A \ T, Grid.shift A v ∈ Grid.table X A B T ∧ Grid.shift A u ∉ Grid.table X A B T
+Grid.first_missing {G : Type} [AddCommGroup G] [DecidableEq G] {A X T U : Finset G} (hp : U.card = T.card + 1)
+  (hs : U ⊆ Grid.fits X A) : ∃ u ∈ U, u ∈ Grid.fits X A \ T
+Grid.CertificateBits.address_size {ι : Type} [Fintype ι] [DecidableEq ι] (n : ι → ℤ) :
+  Fintype.card (Grid.CertificateBits.Address n × Grid.CertificateBits.Address n) =
+    2 ^ (2 * ∑ i : ι, Grid.CertificateBits.width n i)
+Grid.CertificateBits.certificate {ι : Type} [Fintype ι] [DecidableEq ι] {n a : ι → ℤ} {A B T : Finset (ι → ℤ)}
+  (h : Grid.Valid (Grid.screen n) A B T) (ha : a ∈ A)
+  (hf : ¬Grid.Dictionary (Grid.screen n) (Grid.table (Grid.screen n) A B T)) :
+  ∃ c,
+    ∃ v ∈ T,
+      ∃ u ∈ Grid.fits (Grid.screen n) A \ T,
+        Grid.shift A v ∈ Grid.table (Grid.screen n) A B T ∧
+          Grid.shift A u ∉ Grid.table (Grid.screen n) A B T ∧
+            ∀ p ∈ Grid.fits (Grid.screen n) A,
+              ∀ q ∈ Grid.fits (Grid.screen n) A,
+                (Grid.CertificateBits.encode n a p, Grid.CertificateBits.encode n a q) = c ↔ p = v ∧ q = u
+Grid.Criterion.measured {ι : Type} [Fintype ι] [DecidableEq ι] {n : Grid.Criterion.V ι}
+  {A B T : Finset (Grid.Criterion.V ι)} (h : Grid.Valid (Grid.screen n) A B T) (hl : Grid.low (A ∪ B) = 0) :
+  let r := Grid.Criterion.test n A.toList (A ∪ B).toList Finset.univ.toList T.card;
+  (r.1 = true ↔ Grid.Dictionary (Grid.screen n) (Grid.table (Grid.screen n) A B T)) ∧
+    r.2 ≤ 4 + 14 * Fintype.card ι * (A ∪ B).card
+Grid.Criterion.shift_check {ι : Type} [Fintype ι] [DecidableEq ι] {n : Grid.Criterion.V ι}
+  {D : Finset (Grid.Criterion.V ι)} (hd : D ∈ Grid.shapes (Grid.axes ι) (Grid.screen n)) (key pos : ℕ → ℕ)
+  (l : List (Grid.Criterion.V ι)) :
+  let r := Grid.Criterion.run (n - Grid.sides D + 1) { size := 0, key := key, pos := pos } l;
+  (r.1 = true ↔ l.Nodup ∧ ∀ v ∈ l, v ∈ Grid.fits (Grid.screen n) D) ∧ r.2 ≤ 1 + l.length * (17 + 10 * Fintype.card ι)
+Grid.Criterion.address_bound {ι : Type} [Fintype ι] [DecidableEq ι] {n v : Grid.Criterion.V ι}
+  {D : Finset (Grid.Criterion.V ι)} (hd : D ∈ Grid.shapes (Grid.axes ι) (Grid.screen n))
+  (hv : v ∈ Grid.fits (Grid.screen n) D) : Grid.Criterion.index (n - Grid.sides D + 1) v < (Grid.screen n).card
+Grid.Criterion.checked {ι : Type} [Fintype ι] [DecidableEq ι] {n : Grid.Criterion.V ι}
+  {A B : Finset (Grid.Criterion.V ι)} (sep : Disjoint A B) (hd : (A ∪ B).Nonempty) (hl : Grid.low (A ∪ B) = 0)
+  {a d : List (Grid.Criterion.V ι)} (na : a.Nodup) (ea : a.toFinset = A) (nd : d.Nodup) (ed : d.toFinset = A ∪ B)
+  (key pos : ℕ → ℕ) (l : List (Grid.Criterion.V ι)) :
+  let r := Grid.Criterion.check n key pos a d l;
+  r.1 = true ↔
+    l.Nodup ∧
+      Grid.Valid (Grid.screen n) A B l.toFinset ∧
+        Grid.Dictionary (Grid.screen n) (Grid.table (Grid.screen n) A B l.toFinset)
+Grid.Criterion.check_bound {ι : Type} [Fintype ι] (n : Grid.Criterion.V ι) (key pos : ℕ → ℕ)
+  {A D : Finset (Grid.Criterion.V ι)} (hd : D.Nonempty) (hs : A ⊆ D) {a d : List (Grid.Criterion.V ι)} (na : a.Nodup)
+  (ea : a.toFinset = A) (nd : d.Nodup) (ed : d.toFinset = D) (l : List (Grid.Criterion.V ι)) :
+  (Grid.Criterion.check n key pos a d l).2 ≤
+    9 + Fintype.card ι * (12 + 6 * D.card) + l.length * (17 + 10 * Fintype.card ι)
+Grid.theorem5 {G : Type} [AddCommGroup G] [DecidableEq G] {X U : Finset G} (o : Grid.Anchor G) (hu : U.Nonempty)
+  (hs : U ⊆ X) : Grid.IsSearch X (Grid.figure X U) ↔ (Grid.fits X U).card = 1
+Grid.Classes.minimum_lower {G : Type} [AddCommGroup G] [DecidableEq G] {X : Finset G} {D f : Finset (Finset G)}
+  (o : Grid.Anchor G) (hd : D ⊆ Grid.subsets X) (e : f = D.biUnion (Grid.figure X)) :
+  (Finset.image o.norm f).card ≤ D.card
+Grid.Classes.minimum_attained {G : Type} [AddCommGroup G] [DecidableEq G] {X : Finset G} {f : Finset (Finset G)}
+  (o : Grid.Anchor G) (hf : Grid.Dictionary X f) :
+  ∃ D ⊆ Grid.subsets X, f = D.biUnion (Grid.figure X) ∧ D.card = (Finset.image o.norm f).card
+Grid.Classes.minimum_unique {G : Type} [AddCommGroup G] [DecidableEq G] {X : Finset G} {D f : Finset (Finset G)}
+  (o : Grid.Anchor G) (hd : D ⊆ Grid.subsets X) (e : f = D.biUnion (Grid.figure X)) :
+  (Finset.image o.norm f).card = D.card ↔ Set.InjOn o.norm ↑D
+Grid.theorem6 {G : Type} [AddCommGroup G] [DecidableEq G] {X : Finset G} (o : Grid.Anchor G) (hx : 1 < X.card) {b : ℕ}
+  (hb : Grid.BoundaryBound X b) : (1 + 2 ^ (b + 1)) * (Grid.sample X ∩ Grid.good X).card < (Grid.sample X).card
+Grid.movable_probability {G : Type} [AddCommGroup G] [DecidableEq G] {X : Finset G} (o : Grid.Anchor G)
+  (hx : 1 < X.card) : ↑(Grid.sample X ∩ Grid.good X).card / ↑(Grid.sample X).card < 1 / (1 + 2 ^ (Grid.boundary X + 1))
+Grid.theorem6_boundary {ι : Type} [Fintype ι] [DecidableEq ι] {n : ι → ℤ} {i : ι} (hn : ∀ (k : ι), 1 ≤ n k)
+  (hi : ∀ (j : ι), n j ≤ n i) :
+  Grid.BoundaryBound (Grid.screen n) ((Grid.screen n).card / (n i).toNat) ∧
+    ∃ z,
+      z ≠ 0 ∧
+        (Grid.screen n).card / (n i).toNat + (Grid.screen n ∩ Grid.shift (Grid.screen n) z).card = (Grid.screen n).card
+Grid.boundary_box {ι : Type} [Fintype ι] [DecidableEq ι] {n : ι → ℤ} (hn : ∀ (i : ι), 1 ≤ n i) (l : ι)
+  (hl : ∀ (i : ι), n i ≤ n l) (hx : 1 < Grid.volume n) : Grid.boundary (Grid.screen n) = Grid.area n l
+Grid.Estimates.group_probability {G : Type} [AddCommGroup G] [DecidableEq G] {X A : Finset G} {o : Grid.Anchor G}
+  (ha : A ∈ Grid.shapes o X) (hl : 1 < (Grid.fits X A).card) :
+  let r := ↑(Grid.groupOf X A).card;
+  let g := ↑(Grid.whites X A (Grid.fits X A)).card;
+  let p := 1 + ↑(Grid.fits X A).card * 2 ^ (X.card - (Grid.fits X (Grid.fits X A)).card);
+  0 < r ∧ g / r ≤ 1 / p ∧ ((Grid.fits X A).card = 2 → g / r = 1 / p)
+Grid.two_start_equality {G : Type} [AddCommGroup G] [DecidableEq G] {A X : Finset G} {o : Grid.Anchor G}
+  (ha : A ∈ Grid.shapes o X) (hl : (Grid.fits X A).card = 2) :
+  (Grid.whites X A (Grid.fits X A)).card + (Grid.fits X A).card * 2 ^ (X.card - A.card) = (Grid.groupOf X A).card
+Grid.Estimates.shared_numerator {G : Type} [AddCommGroup G] [DecidableEq G] {X : Finset G} (o : Grid.Anchor G)
+  (hx : 1 < X.card) : Grid.Estimates.multipleSample X ∩ Grid.good X = Grid.sample X ∩ Grid.good X
+Grid.Estimates.sample_positive {G : Type} [AddCommGroup G] [DecidableEq G] {X : Finset G} (o : Grid.Anchor G)
+  (hx : 1 < X.card) :
+  0 < (Grid.Estimates.multipleSample X ∩ Grid.good X).card ∧
+    0 < (Grid.Estimates.multipleSample X).card ∧ 0 < (Grid.sample X).card ∧ 0 < (Grid.searches X).card
+Grid.Estimates.one_cell {G : Type} [AddCommGroup G] [DecidableEq G] {X : Finset G} (o : Grid.Anchor G)
+  (hx : X.Nonempty) :
+  (Grid.byMask X (o.norm {0}) false ∩ Grid.Estimates.multipleSample X).card = 2 * (2 ^ X.card - 1 - X.card)
+Grid.proposition7_figures {G : Type} [AddCommGroup G] [DecidableEq G] (o : Grid.Anchor G) (X : Finset G) :
+  (Grid.figures o X).card = (Grid.shapes o X).card
+Grid.proposition7_search {G : Type} [AddCommGroup G] [DecidableEq G] (o : Grid.Anchor G) (X : Finset G) :
+  (Grid.searches X).card = ∑ D ∈ Grid.shapes o X, 2 ^ D.card * (2 ^ (Grid.fits X D).card - 1)
+Grid.proposition7_full {G : Type} [AddCommGroup G] [DecidableEq G] (o : Grid.Anchor G) (X : Finset G) :
+  (Grid.fullSearches X).card = ∑ D ∈ Grid.shapes o X, 2 ^ D.card
+Grid.proposition7_good {G : Type} [AddCommGroup G] [DecidableEq G] (o : Grid.Anchor G) (X : Finset G) :
+  (Grid.good X).card = ∑ A ∈ Grid.shapes o X, 2 ^ ((Grid.fits X (Grid.fits X A)).card - A.card)
+Grid.theorem8_v {ι : Type} [Fintype ι] [DecidableEq ι] (n : ι → ℤ) :
+  (Grid.figures (Grid.axes ι) (Grid.screen n)).card = ∑ h ∈ Grid.screen n, Grid.H 2 h
+Grid.theorem8_i {ι : Type} [Fintype ι] [DecidableEq ι] (n : ι → ℤ) :
+  (Grid.patches n).card = ∑ h ∈ Grid.screen n, 2 ^ Grid.volume h
+Grid.theorem8_a {ι : Type} [Fintype ι] [DecidableEq ι] (n : ι → ℤ) :
+  (Grid.fullSearches (Grid.screen n)).card = ∑ h ∈ Grid.screen n, Grid.H 3 h
+Grid.theorem8_r {ι : Type} [Fintype ι] [DecidableEq ι] (n : ι → ℤ) :
+  (Grid.searches (Grid.screen n)).card = ∑ h ∈ Grid.screen n, Grid.H 3 h * (2 ^ Grid.places n h - 1)
+Grid.theorem8_dual {ι : Type} [Fintype ι] [DecidableEq ι] (n : ι → ℤ) :
+  (Grid.searches (Grid.screen n)).card = ∑ h ∈ Grid.screen n, Grid.H 2 h * (3 ^ Grid.places n h - 1)
+Grid.theorem8_g {ι : Type} [Fintype ι] [DecidableEq ι] (n : ι → ℤ) :
+  (Grid.good (Grid.screen n)).card = ∑ h ∈ Grid.screen n, Grid.spanningBlack h
+Grid.Classes.universal_dictionaries {ι : Type} [Fintype ι] [DecidableEq ι] {n : ι → ℤ} (hn : ∀ (i : ι), 1 ≤ n i) :
+  Grid.Classes.unions (Grid.patches n) = Grid.Classes.universeOf (Grid.screen n) ∧
+    Grid.Classes.unions (Grid.fullSearches (Grid.screen n)) = Grid.Classes.universeOf (Grid.screen n) ∧
+      Grid.Classes.unions (Grid.searches (Grid.screen n)) = Grid.Classes.universeOf (Grid.screen n)
+Grid.Classes.card_representable_patches {ι : Type} [Fintype ι] [DecidableEq ι] (n : ι → ℤ) :
+  (Grid.Classes.dictionaries (Grid.axes ι) (Grid.screen n) ∩ Grid.patches n).card =
+    (Grid.figures (Grid.axes ι) (Grid.screen n)).card
+Grid.Classes.figure_intersections {ι : Type} [Fintype ι] [DecidableEq ι] {n : ι → ℤ} (hn : ∀ (i : ι), 1 ≤ n i) :
+  let V := Grid.figures (Grid.axes ι) (Grid.screen n);
+  V ∩ Grid.searches (Grid.screen n) = V ∩ Grid.patches n ∧ V ∩ Grid.fullSearches (Grid.screen n) = V ∩ Grid.patches n
+Grid.Classes.card_figure_searches {ι : Type} [Fintype ι] [DecidableEq ι] {n : ι → ℤ} (hn : ∀ (i : ι), 1 ≤ n i) :
+  (Grid.figures (Grid.axes ι) (Grid.screen n) ∩ Grid.searches (Grid.screen n)).card = Grid.H 2 n
+Grid.Classes.rectangle_good {ι : Type} [Fintype ι] [DecidableEq ι] (n : ι → ℤ) :
+  (Grid.Classes.dictionaries (Grid.axes ι) (Grid.screen n) ∩ Grid.searches (Grid.screen n)).card =
+    ∑ A ∈ Grid.shapes (Grid.axes ι) (Grid.screen n), 2 ^ ((Grid.hull A).card - A.card)
+Grid.Inclusion.lower_counts {ι : Type} [Fintype ι] [DecidableEq ι] (n : ι → ℤ) (i : ι) :
+  ↑(Grid.figures (Grid.axes ι) (Grid.screen n)).card = Grid.Inclusion.L 2 n ∧
+    ↑(Grid.fullSearches (Grid.screen n)).card = Grid.Inclusion.L 3 n
+Grid.Differences.proposition9 {R : Type} [CommRing R] {ι : Type} [DecidableEq ι] [Fintype ι] (c : R) (h : ι → ℕ)
+  (pos : ∀ (i : ι), 0 < h i) :
+  Grid.Differences.passes Finset.univ.toList (fun x => c ^ ∏ i : ι, x i - 1) h = Grid.Differences.H c h
+Grid.Differences.proposition9_black {ι : Type} [DecidableEq ι] [Fintype ι] (h : ι → ℕ) :
+  ↑(Grid.Differences.Gcount h) = (2 ^ ∏ i : ι, h i) * Grid.Differences.H (3 / 2) h
+Grid.Differences.integer_black {ι : Type} [DecidableEq ι] [Fintype ι] (n : ℕ) (h : ι → ℕ) (pos : ∀ (i : ι), 0 < h i)
+  (le : ∏ i : ι, h i ≤ n) :
+  Grid.Differences.passes Finset.univ.toList (Grid.Differences.inputG n) h =
+    2 ^ (n - ∏ i : ι, h i) * ↑(Grid.Differences.Gcount h)
+Grid.Differences.execute_spec {ι : Type} [DecidableEq ι] {R : Type} [CommRing R] {n x : ι → ℕ} (l : List ι)
+  {f : (ι → ℕ) → R} (z : Grid.Differences.ZeroFaces f) (hx : x ≤ n) :
+  Grid.Differences.execute n l f x = Grid.Differences.passes l f x
+Grid.Differences.proposition9_counts {ι : Type} [Fintype ι] [DecidableEq ι] (n : ι → ℤ) :
+  (Grid.figures (Grid.axes ι) (Grid.screen n)).card = ∑ h ∈ Grid.screen n, Grid.Differences.computedH n h 2 ∧
+    (Grid.patches n).card = ∑ h ∈ Grid.screen n, 2 ^ Grid.volume h ∧
+      (Grid.fullSearches (Grid.screen n)).card = ∑ h ∈ Grid.screen n, Grid.Differences.computedH n h 3 ∧
+        (Grid.searches (Grid.screen n)).card =
+            ∑ h ∈ Grid.screen n, Grid.Differences.computedH n h 3 * (2 ^ Grid.places n h - 1) ∧
+          (Grid.good (Grid.screen n)).card = ∑ h ∈ Grid.screen n, Grid.Differences.computedG n h
+Grid.Differences.arithmetic_bound {ι : Type} [DecidableEq ι] [Fintype ι] {n : ι → ℕ} [Nonempty ι]
+  (hn : ∀ (i : ι), 0 < n i) :
+  Grid.Differences.arithOps n ≤ 32 * (Fintype.card ι + (∏ i : ι, n i) * (Grid.Differences.active n).card)
+Grid.Differences.slots_bound {ι : Type} [DecidableEq ι] [Fintype ι] {n : ι → ℕ} (hn : ∀ (i : ι), 0 < n i) :
+  Grid.Differences.slots n ≤ 13 * ∏ i : ι, n i
+Grid.Differences.bits {ι : Type} [DecidableEq ι] {n : ι → ℕ} {f : (ι → ℕ) → ℤ} [Fintype ι] (hn : ∀ (i : ι), 0 < n i)
+  (l : List ι) (hl : l.Nodup) (h : Grid.Differences.Bounded n f (3 ^ (Grid.Differences.indices n).card)) :
+  Grid.Differences.Bounded n (Grid.Differences.execute n l f) (2 ^ (4 * (Grid.Differences.indices n).card))
+Grid.Differences.five_accumulators {ι : Type} [Fintype ι] [DecidableEq ι] {n : ι → ℤ} {s : Finset (ι → ℤ)}
+  (hs : s ⊆ Grid.screen n) :
+  let B := 2 ^ (4 * Grid.volume n);
+  ∑ h ∈ s, Grid.H 2 h ≤ B ∧
+    ∑ h ∈ s, 2 ^ Grid.volume h ≤ B ∧
+      ∑ h ∈ s, Grid.H 3 h ≤ B ∧ ∑ h ∈ s, Grid.H 3 h * (2 ^ Grid.places n h - 1) ≤ B ∧ ∑ h ∈ s, Grid.spanningBlack h ≤ B
+Grid.theorem10 {ι : Type} [Fintype ι] [DecidableEq ι] {n : ι → ℤ} (hn : ∀ (j : ι), 1 ≤ n j) (i : ι)
+  (hN : 2 ≤ (n i).toNat) : ∃ Ei Er, Grid.Estimates.Uniform (n i).toNat (Grid.area n i) (Grid.counts n) Ei Er
+Grid.Estimates.patch_remainder_lower {ι : Type} [Fintype ι] [DecidableEq ι] {n : ι → ℤ} {i : ι}
+  (hn : ∀ (i : ι), 1 ≤ n i) (ht : 2 ≤ Grid.area n i) :
+  2 ^ (n i).toNat / 2 ^ Grid.volume n ≤ Grid.Longitudinal.remainder n i (Grid.Longitudinal.patchWeight n)
+Grid.Estimates.search_remainder_lower {ι : Type} [Fintype ι] [DecidableEq ι] {n : ι → ℤ} {i : ι}
+  (hn : ∀ (i : ι), 1 ≤ n i) (ht : 2 ≤ Grid.area n i) :
+  2 * (2 ^ (n i).toNat - 1) ^ 2 ≤ 3 ^ Grid.volume n * Grid.Longitudinal.remainder n i (Grid.Longitudinal.searchWeight n)
+Grid.Estimates.strip_actual {d : ℕ → ℕ} (a : (k : ℕ) → Fin (d k) → ℤ) (l : (k : ℕ) → Fin (d k)) {t : ℕ}
+  (hn : ∀ k ≥ 2, ∀ (i : Fin (d k)), 1 ≤ a k i) (hN : ∀ k ≥ 2, (a k (l k)).toNat = k)
+  (ht : ∀ k ≥ 2, Grid.area (a k) (l k) = t) :
+  Grid.Estimates.Converges (fun k => ((Grid.counts (a k)).r - (Grid.counts (a k)).a) / (Grid.counts (a k)).r)
+      (2 * Grid.Estimates.mu t) ∧
+    Grid.Estimates.Converges (fun k => Grid.Estimates.noBlack k t (Grid.counts (a k)) / (Grid.counts (a k)).r) 0 ∧
+      Grid.Estimates.Converges
+          (fun k =>
+            ((Grid.counts (a k)).a - (Grid.counts (a k)).g - Grid.Estimates.noBlack k t (Grid.counts (a k))) /
+              (Grid.counts (a k)).r)
+          (1 - 2 * Grid.Estimates.mu t - Grid.Estimates.gamma t) ∧
+        Grid.Estimates.Converges (fun k => (Grid.counts (a k)).g / (Grid.counts (a k)).r) (Grid.Estimates.gamma t) ∧
+          Grid.Estimates.Converges (fun k => (Grid.counts (a k)).g / (Grid.counts (a k)).a) (Grid.Estimates.ratioFull t)
+Grid.Estimates.information_limit {d : ℕ → ℕ} (a : (k : ℕ) → Fin (d k) → ℤ) (l : (k : ℕ) → Fin (d k)) {t : ℕ}
+  (hn : ∀ k ≥ 2, ∀ (i : Fin (d k)), 1 ≤ a k i) (hN : ∀ k ≥ 2, (a k (l k)).toNat = k)
+  (ht : ∀ k ≥ 2, Grid.area (a k) (l k) = t) :
+  Grid.Estimates.Converges
+    (fun k =>
+      ↑(Grid.Classes.dictionaries (Grid.axes (Fin (d k))) (Grid.screen (a k))).card.log2 / 2 ^ Grid.volume (a k))
+    (1 - Grid.Estimates.lam t)
+Grid.Estimates.growing_counts {d : ℕ → ℕ} (n : (k : ℕ) → Fin (d k) → ℤ) (l : (k : ℕ) → Fin (d k))
+  (hn : ∀ (k : ℕ) (i : Fin (d k)), 1 ≤ n k i) (hl : ∀ (k : ℕ) (i : Fin (d k)), n k i ≤ n k (l k))
+  (ht : ∀ (M : ℕ), ∃ k₀, ∀ k ≥ k₀, M ≤ Grid.area (n k) (l k)) :
+  Grid.Estimates.Converges (fun k => (Grid.counts (n k)).v) 1 ∧
+    Grid.Estimates.Converges (fun k => (Grid.counts (n k)).i) 1 ∧
+      Grid.Estimates.Converges (fun k => (Grid.counts (n k)).a) 1 ∧
+        Grid.Estimates.Converges (fun k => (Grid.counts (n k)).r) 1 ∧
+          Grid.Estimates.Converges (fun k => (Grid.counts (n k)).g) 1
+Grid.Estimates.movable_equivalent {d : ℕ → ℕ} (a : (k : ℕ) → Fin (d k) → ℤ) (l : (k : ℕ) → Fin (d k))
+  (hn : ∀ (k : ℕ) (i : Fin (d k)), 1 ≤ a k i) (hl : ∀ (k : ℕ) (i : Fin (d k)), a k i ≤ a k (l k))
+  (ht : ∀ (M : ℕ), ∃ k₀, ∀ k ≥ k₀, M ≤ Grid.area (a k) (l k)) :
+  Grid.Estimates.Equivalent
+    (fun k => ↑(Grid.sample (Grid.screen (a k))).card / ↑(Grid.searches (Grid.screen (a k))).card) fun k =>
+    1 - ↑(Grid.good (Grid.screen (a k))).card / ↑(Grid.searches (Grid.screen (a k))).card
+Grid.Longitudinal.spread_iff {ι : Type} [Fintype ι] [DecidableEq ι] {n : ι → ℤ} {i : ι} {f : Finset (Finset (ι → ℤ))} :
+  f ∈ Grid.Longitudinal.spreadSearches n i ↔
+    ∃ A B T, Grid.Valid (Grid.screen n) A B T ∧ f = Grid.table (Grid.screen n) A B T ∧ Grid.Longitudinal.Spread T i
+Grid.Longitudinal.concrete_errors {ι : Type} [Fintype ι] [DecidableEq ι] {n : ι → ℤ} (hn : ∀ (j : ι), 1 ≤ n j) (i : ι)
+  (hN : 2 ≤ (n i).toNat) :
+  Grid.Estimates.Uniform (n i).toNat (Grid.area n i) (Grid.counts n)
+    (↑(Grid.Longitudinal.shortPatches n i).card / 2 ^ Grid.volume n)
+    (↑(Grid.Longitudinal.spreadSearches n i).card / 3 ^ Grid.volume n)
+Grid.corollary11 {d : ℕ} {n : Fin d → ℤ} (hn : ∀ (j : Fin d), 1 ≤ n j) (l : Fin d) (hl : ∀ (j : Fin d), n j ≤ n l)
+  (hN : 2 ≤ (n l).toNat) (ht : d ≤ Grid.area n l) :
+  let c := Grid.counts n;
+  let e := Grid.Estimates.exponent (n l).toNat (Grid.area n l);
+  (∀ (y : ℚ),
+      c.a ≤ y →
+        y ≤ c.r →
+          |1 - c.g / y - 2 * Grid.Estimates.faceSum (Grid.area n) Grid.Estimates.beta| ≤
+            Grid.Estimates.errG d * Grid.Estimates.rho e) ∧
+    |(c.r - c.a) / c.r - 2 * Grid.Estimates.faceSum (Grid.area n) (1 / 3)| ≤ Grid.Estimates.errP d * Grid.Estimates.mu e
+Grid.corollary12 {d : ℕ} {n : Fin d → ℤ} (hn : ∀ (j : Fin d), 1 ≤ n j) (l : Fin d) (hl : ∀ (j : Fin d), n j ≤ n l)
+  (hN : 2 ≤ (n l).toNat) (ht : d ≤ Grid.area n l) :
+  let c := Grid.counts n;
+  let S := Grid.Estimates.faceSum (Grid.area n) (1 / 3);
+  let B := 2 * Grid.Estimates.faceSum (Grid.area n) Grid.Estimates.beta;
+  let r := Grid.Estimates.rho (Grid.area n l / 2);
+  |c.g - Grid.gx n - S| ≤ Grid.Estimates.samplesK d * (r * S) ∧
+    |c.r - Grid.gx n - Grid.Estimates.mu (Grid.volume n) - B| ≤ Grid.Estimates.samplesK d * (r * B) ∧
+      |c.r - 1 + Grid.Estimates.mu (Grid.volume n) - S| ≤ Grid.Estimates.samplesK d * (r * S)
+Grid.Rectangles.samples {d : ℕ} (R : Grid.Rectangles d) :
+  Grid.Estimates.Equivalent R.valid R.S ∧
+    (Grid.Estimates.Equivalent R.movable fun j => 2 * R.B j) ∧ Grid.Estimates.Equivalent R.multiple R.S
+Grid.Rectangles.conditional {d : ℕ} (R : Grid.Rectangles d) :
+  Grid.Estimates.Equivalent (fun j => R.valid j / R.movable j) fun j => R.S j / (2 * R.B j)
+Grid.Rectangles.multiple_limit {d : ℕ} (R : Grid.Rectangles d) :
+  Grid.Estimates.Converges (fun j => R.valid j / R.multiple j) 1
+Grid.Estimates.rectangular_samples {d : ℕ} (R : Grid.Rectangles d) :
+  Grid.Estimates.Converges (fun j => Grid.Estimates.overallFraction (R.size j)) 1 ∧
+    Grid.Estimates.Converges (fun j => Grid.Estimates.movableFraction (R.size j)) 0 ∧
+      Grid.Estimates.Converges (fun j => Grid.Estimates.multipleFraction (R.size j)) 1
+Grid.Estimates.square_sharp :
+  Grid.Estimates.Equivalent (fun j => Grid.Estimates.movableFraction (Grid.Square.length j)) fun j =>
+    (1 / 2) ^ (j + 2 + 1)
+Grid.Estimates.binary_samples :
+  Grid.Estimates.Converges (fun d => Grid.Estimates.overallFraction (Grid.Cube.side d)) 1 ∧
+    Grid.Estimates.Converges (fun d => Grid.Estimates.movableFraction (Grid.Cube.side d)) 0 ∧
+      Grid.Estimates.Converges (fun d => Grid.Estimates.multipleFraction (Grid.Cube.side d)) 0
+Grid.Cube.partial_fraction : Grid.Estimates.Equivalent (fun d => Grid.Cube.diff d / (Grid.Cube.c d).r) Grid.Cube.main
+Grid.Cube.unbounded_factor (K : ℚ) (hK : 0 < K) :
+  ∃ m, ∀ d ≥ m, K * Grid.Cube.prediction d < Grid.Cube.diff d / (Grid.Cube.c d).r
+Grid.Square.failure :
+  Grid.Estimates.Equivalent
+    (fun j => 1 - (Grid.counts (Grid.Square.length j)).g / (Grid.counts (Grid.Square.length j)).r) fun j =>
+    4 * Grid.Estimates.rho (j + 2)
+Grid.Square.among_good :
+  Grid.Estimates.Equivalent (fun j => Grid.Square.series.valid j / (Grid.counts (Grid.Square.length j)).g) fun j =>
+    2 * Grid.Estimates.mu (j + 2)
+Grid.Cube.rate :
+  ∃ d₀,
+    ∀ d ≥ d₀,
+      0 ≤ Grid.Estimates.multipleFraction (Grid.Cube.side d) ∧
+        Grid.Estimates.multipleFraction (Grid.Cube.side d) ≤
+          ↑(Grid.volume (Grid.Cube.side d)) * (3 / 4) ^ (Grid.volume (Grid.Cube.side d) / 2)
+Grid.ShiftList.Store.uninitialized {α : Type} [DecidableEq α] (key : ℕ → α) (pos : α → ℕ) (ok : α → Bool) (l : List α) :
+  Grid.ShiftList.Store.validate ok { size := 0, key := key, pos := pos } l = true ↔ l.Nodup ∧ ∀ v ∈ l, ok v = true
+Grid.Recognition.DFS.proposition13 {ι : Type} [Fintype ι] [DecidableEq ι] (n : ι → ℤ) (mode : Grid.Complexity.Mode)
+  (g : Finset (Finset (ι → ℤ))) (hg : ∀ E ∈ g, E ⊆ Grid.screen n) (hx : (Grid.screen n).Nonempty) :
+  let X := Grid.screen n;
+  let r := Grid.Recognition.require n mode;
+  let result := Grid.Recognition.DFS.runTest (Grid.axes ι) X g r;
+  (result.isSome = true ↔ g ∈ Grid.Recognition.family n mode) ∧
+    (∀ (A B T : Finset (ι → ℤ)),
+        result = some (A, B, T) ↔ Grid.Valid X A B T ∧ Grid.low (A ∪ B) = 0 ∧ r A B T ∧ g = Grid.table X A B T) ∧
+      (Grid.Recognition.DFS.initialReads X g).Nodup ∧
+        (Grid.Recognition.DFS.initialReads X g).length ≤ 2 ^ X.card ∧
+          (∀ (A B T : Finset (ι → ℤ)), Grid.Recognition.DFS.visits X g A B T < 10 * 2 ^ X.card) ∧
+            (∀ (L H : Finset (Finset (ι → ℤ))),
+                Grid.Recognition.DFS.execBuffers X g = some (L, H) →
+                  L.card ≤ X.card ∧
+                    H.card ≤ X.card ∧
+                      ∀ (A B T : Finset (ι → ℤ)),
+                        Grid.Recognition.DFS.good (Grid.axes ι) X r L H (A, B, T) →
+                          let l := Grid.Recognition.DFS.initialReads X g ++ Grid.Recognition.DFS.finalReads X A B T;
+                          l.Nodup ∧
+                            l.length ≤ 2 ^ X.card ∧
+                              Grid.Recognition.DFS.safe X A B T X.toList ∅ T ∧
+                                (Grid.Recognition.DFS.visit X A B T none).peak ≤ X.card + 1) ∧
+              Fintype.card (Grid.Recognition.DFS.Slots X.card (Finset.filter (fun i => 2 ≤ n i) Finset.univ).card) ≤
+                11 * X.card + 10
+Grid.Recognition.DFS.checked_work {G : Type} [AddCommGroup G] [DecidableEq G] {X A B T : Finset G}
+  {f L H : Finset (Finset G)} (hf : ∀ F ∈ f, F ⊆ X) (hb : Grid.Recognition.DFS.execBuffers X f = some (L, H))
+  {o : Grid.Anchor G} {r : Grid.Recognition.Restriction G} (hg : Grid.Recognition.DFS.good o X r L H (A, B, T)) :
+  let l := Grid.Recognition.DFS.initialReads X f ++ Grid.Recognition.DFS.finalReads X A B T;
+  l.Nodup ∧
+    l.length ≤ 2 ^ X.card ∧
+      Grid.Recognition.DFS.visits X f A B T < 10 * 2 ^ X.card ∧
+        (Grid.Recognition.DFS.visit X A B T none).peak ≤ X.card + 1 ∧ (X ×ˢ Finset.univ ×ˢ T).card ≤ 2 * X.card ^ 2
+Grid.Recognition.DFS.setup_and_scans {G : Type} [AddCommGroup G] [DecidableEq G] {X : Finset G} {f : Finset (Finset G)}
+  (hf : ∀ F ∈ f, F ⊆ X) (A B T : Finset G) (d k c : ℕ) :
+  d + c * X.card ^ k + c * Grid.Recognition.DFS.visits X f A B T ≤ d + c * (k ^ k + 10) * 2 ^ X.card
+Grid.Recognition.exact_probe {ι : Type} [Fintype ι] [DecidableEq ι] {n : ι → ℤ} (mode : Grid.Complexity.Mode)
+  (hx : (Grid.screen n).Nonempty) (a : Grid.Complexity.Probes.Tree (Grid.Recognition.Addr (Grid.screen n)))
+  (ha :
+    ∀ (t : Grid.Complexity.Probes.Table (Grid.Recognition.Addr (Grid.screen n))),
+      Grid.Complexity.Probes.answer t a =
+        Grid.Recognition.classify (Grid.axes ι) (Grid.screen n) (Grid.Recognition.require n mode) t)
+  (i : Grid.Recognition.Addr (Grid.screen n)) :
+  i ∈ Grid.Complexity.Probes.trace (Grid.Complexity.Probes.zeroTable (Grid.Recognition.Addr (Grid.screen n))) a
+Grid.Recognition.sharp_grid {G : Type} [AddCommGroup G] [DecidableEq G] {X : Finset G} {R : Type} [LinearOrderedField R]
+  {Ω : Type} [Fintype Ω] (o : Grid.Anchor G) (hx : X.Nonempty) (r : Grid.Recognition.Restriction G)
+  (hr : Grid.Recognition.AdmitsScreen o X r) (ε : R) (hp : 0 ≤ ε) (hq : 2 * ε ≤ 1) :
+  let L := Grid.Recognition.classify o X r;
+  let B := (1 - 2 * ε) * 2 ^ X.card;
+  (∀ (a : Ω → Grid.Complexity.Probes.Tree (Grid.Recognition.Addr X)) (p : Ω → R),
+      (∀ (i : Ω), 0 ≤ p i) →
+        ∑ i : Ω, p i = 1 →
+          (∀ (t : Grid.Complexity.Probes.Table (Grid.Recognition.Addr X)), Grid.Complexity.Probes.error L a p t ≤ ε) →
+            B ≤ Grid.Complexity.Probes.expected a p (Grid.Complexity.Probes.zeroTable (Grid.Recognition.Addr X))) ∧
+    ∃ a p,
+      (∀ (i : Option Bool), 0 ≤ p i) ∧
+        ∑ i : Option Bool, p i = 1 ∧
+          ∀ (t : Grid.Complexity.Probes.Table (Grid.Recognition.Addr X)),
+            Grid.Complexity.Probes.error L a p t = ε ∧ Grid.Complexity.Probes.expected a p t = B
+Grid.Recognition.Setup.proposition13_metered {ι : Type} [Fintype ι] [DecidableEq ι] {n : ι → ℤ}
+  {f : Finset (Finset (ι → ℤ))} (hx : (Grid.screen n).Nonempty) (hf : ∀ F ∈ f, F ⊆ Grid.screen n)
+  (m : Grid.Complexity.Mode) :
+  let result := Grid.Recognition.Setup.charged n m f;
+  (result.1.isSome = true ↔ f ∈ Grid.Recognition.family n m) ∧
+    (∀ (A B T : Finset (ι → ℤ)),
+        result.1 = some (A, B, T) ↔
+          Grid.Valid (Grid.screen n) A B T ∧
+            Grid.low (A ∪ B) = 0 ∧ Grid.Recognition.require n m A B T ∧ f = Grid.table (Grid.screen n) A B T) ∧
+      result.2 ≤ Fintype.card ι + (50 * 2 * 6 ^ 6 + 10) * 2 ^ (Grid.screen n).card
+Grid.Recognition.screen_DNF {ι : Type} [Fintype ι] [DecidableEq ι] {n : ι → ℤ}
+  {D : Finset (Grid.Isolation.Term (ι → ℤ))} (mode : Grid.Complexity.Mode)
+  (h : ∀ t ∈ D, t.pos ⊆ Grid.screen n ∧ t.neg ⊆ Grid.screen n) (hw : Grid.Succinct.AtMost D 2) :
+  Grid.Succinct.verifyDNF (Grid.axes ι) (Grid.screen n) (Grid.Succinct.prune D) (Grid.Recognition.require n mode) 2 ↔
+    Grid.Succinct.models (Grid.screen n) D ∈ Grid.Recognition.family n mode
+Grid.Succinct.verifyDNF_correct {G : Type} [AddCommGroup G] [DecidableEq G] {X : Finset G}
+  {D : Finset (Grid.Isolation.Term G)} {d : ℕ} (o : Grid.Anchor G) (h : Grid.Succinct.Clean X D)
+  (hw : Grid.Succinct.AtMost D d) (r : Finset G → Finset G → Finset G → Prop) :
+  Grid.Succinct.verifyDNF o X D r d ↔ Grid.Recognition.Recognized o X (Grid.Succinct.models X D) r
+Grid.Succinct.figureDict_test {G : Type} [AddCommGroup G] [DecidableEq G] (X : Finset G)
+  (D : Finset (Grid.Isolation.Term G)) :
+  Grid.Dictionary X (Grid.Succinct.models X D) ↔
+    ∅ ∉ Grid.Succinct.models X D ∧
+      ∀ z ∈ Grid.Succinct.displacements X,
+        ∀ t ∈ D, ¬Grid.Succinct.SatCNF (X ∩ Grid.shift X (-z)) (Grid.Succinct.force t ∪ Grid.Succinct.moved D z)
+Grid.Succinct.Solver.decide_sat {G : Type} [DecidableEq G] (X : Finset G) (C : Finset (Grid.Isolation.Term G)) :
+  Grid.Succinct.Solver.solve X.toList C = true ↔ Grid.Succinct.SatCNF X C
+Grid.Succinct.Solver.polynomial {G : Type} [DecidableEq G] {C : Finset (Grid.Isolation.Term G)} (X : Finset G)
+  (hc : Grid.Succinct.AtMost C 2) :
+  let b := (C.card * 2 + 1) ^ 2;
+  (Grid.Succinct.Solver.solve X.toList C = true ↔ Grid.Succinct.SatCNF X C) ∧
+    Grid.Succinct.Solver.work X.toList C ≤ X.card * (3 * b + b * b) + b
+Grid.Succinct.search_bound {G : Type} [AddCommGroup G] [DecidableEq G] {X A B T : Finset G}
+  {D : Finset (Grid.Isolation.Term G)} (hv : Grid.Valid X A B T) (h : Grid.Succinct.AtMost D 2)
+  (h' : Grid.Succinct.AtMost (Grid.Succinct.terms A B T) 2) :
+  let m := D.card + X.card;
+  Grid.Succinct.batch X D (Grid.Succinct.terms A B T) + Grid.Succinct.batch X (Grid.Succinct.terms A B T) D ≤
+    m * Grid.Succinct.satBound X.card m
+Grid.Succinct.dictionary_bound {G : Type} [AddCommGroup G] [DecidableEq G] {D : Finset (Grid.Isolation.Term G)}
+  (X : Finset G) (h : Grid.Succinct.AtMost D 2) :
+  ∑ z ∈ Grid.Succinct.displacements X, Grid.Succinct.batch (X ∩ Grid.shift X (-z)) D (Grid.Succinct.moved D z) ≤
+    X.card ^ 2 * (D.card * Grid.Succinct.satBound X.card D.card)
+Grid.SuccinctCost.figure_raw {ι : Type} [Fintype ι] {B : ℕ} {X : Finset (Grid.SuccinctCost.Point ι)}
+  {l : List (Grid.SuccinctCost.Raw ι B)} (h : Grid.SuccinctCost.Listing X l) :
+  ((Grid.SuccinctCost.Test.figureVerifier ⋯).value = true ↔
+      Grid.Succinct.IsFigure X (Grid.Succinct.models X (Grid.SuccinctCost.input l))) ∧
+    (Grid.SuccinctCost.prepare ⋯ l).2 + (Grid.SuccinctCost.Test.figureVerifier ⋯).steps ≤
+      Grid.SuccinctCost.preparationCost B + (B + 4) ^ 27
+Grid.SuccinctCost.dictionary_raw {ι : Type} [Fintype ι] {B : ℕ} {X : Finset (Grid.SuccinctCost.Point ι)}
+  {l : List (Grid.SuccinctCost.Raw ι B)} (h : Grid.SuccinctCost.Listing X l) (hx : X.Nonempty) :
+  ¬Grid.Dictionary X (Grid.Succinct.models X (Grid.SuccinctCost.input l)) ↔
+    ∃ C,
+      (Grid.SuccinctCost.Test.moveVerifier ⋯ C).value = true ∧
+        3 * X.card ≤ 3 * B ∧
+          (Grid.SuccinctCost.prepare ⋯ l).2 + (Grid.SuccinctCost.Test.moveVerifier ⋯ C).steps ≤
+            Grid.SuccinctCost.preparationCost B + (B + 4) ^ 19
+Grid.SuccinctCost.search_raw {ι : Type} [Fintype ι] [DecidableEq ι] {B : ℕ} {l : List (Grid.SuccinctCost.Raw ι B)}
+  {n : ι → ℤ} (h : Grid.SuccinctCost.Listing (Grid.screen n) l) (m : Grid.Complexity.Mode) :
+  Grid.Succinct.models (Grid.screen n) (Grid.SuccinctCost.input l) ∉ Grid.Recognition.family n m ↔
+    ∃ C,
+      (Grid.SuccinctCost.Test.searchVerifier ⋯ m C).value = true ∧
+        (Grid.SuccinctCost.prepare ⋯ l).1.card ^ 2 * (Grid.screen n).card ≤ B ^ 3 ∧
+          (Grid.SuccinctCost.prepare ⋯ l).2 + (Grid.SuccinctCost.Test.searchVerifier ⋯ m C).steps ≤
+            Grid.SuccinctCost.preparationCost B + (B + 4) ^ 33
+Grid.Complexity.Row.finite_search_unsat {m k : ℕ} (mode : Grid.Complexity.Mode)
+  (F : Grid.Complexity.ThreeSAT.Formula m k) :
+  Grid.Succinct.models (Grid.Complexity.Row.cells (Grid.Complexity.ThreeSAT.N m k)) (Grid.Complexity.Row.dnf F) ∈
+      Grid.Recognition.family (Grid.Complexity.Row.length (Grid.Complexity.ThreeSAT.N m k)) mode ↔
+    ¬Grid.Complexity.ThreeSAT.Sat F
+Grid.Complexity.Row.finite_figureDict_unsat {m k : ℕ} (F : Grid.Complexity.ThreeSAT.Formula m k) :
+  Grid.Dictionary (Grid.Complexity.Row.cells (Grid.Complexity.ThreeSAT.N m k))
+      (Grid.Succinct.models (Grid.Complexity.Row.cells (Grid.Complexity.ThreeSAT.N m k)) (Grid.Complexity.Row.dnf F)) ↔
+    ¬Grid.Complexity.ThreeSAT.Sat F
+Grid.Routing.uniform14 (mode : Option Grid.Complexity.Mode) :
+  Grid.Routing.Realizes (Grid.Routing.block fun x F => ¬Grid.Complexity.ThreeSAT.Sat F)
+    (Grid.Routing.block fun s F =>
+      let g := Grid.Succinct.models (Grid.Complexity.Row.cells s.1) (Grid.Complexity.Projection.blockDNF s F);
+      match mode with
+      | some m => g ∈ Grid.Recognition.family (Grid.Complexity.Row.length s.1) m
+      | none => Grid.Dictionary (Grid.Complexity.Row.cells s.1) g)
+    (Grid.Complexity.Projection.clauseCopy mode) Grid.Routing.gadget
+Grid.Routing.gadget_runtime (s : Grid.Complexity.Projection.Shape) (m : Option Grid.Complexity.Mode) :
+  Grid.Routing.gadget.runtime Grid.Complexity.Projection.unsat s ≤
+    Grid.Routing.gadget.bound * (80 * Grid.Complexity.Projection.span Grid.Complexity.Projection.unsat s ^ 2)
+Grid.Routing.proposition14_hardness {R : Grid.Routing.Realization} {K : Grid.Complexity.Projection.Problem → Prop}
+  (base : Grid.Routing.Hard (fun {P Q} => Grid.Routing.chained fun {P Q} => R) K Grid.Routing.clauseInput)
+  (mode : Option Grid.Complexity.Mode) :
+  Grid.Routing.Hard (fun {P Q} => Grid.Routing.chained fun {P Q} => R) K (Grid.Routing.clauseOutput mode)
+Grid.Complexity.Row.finite_grid_reduction {n : ℕ} {g : Finset (Finset Grid.Complexity.Row.Point)}
+  (hg : g ⊆ (Grid.Complexity.Row.cells n).powerset) (k : ℕ) (full : Bool) :
+  Grid.Certificate.Dictionary (Grid.Complexity.Row.cells (n + 2)) full (Finset.image (Grid.Complexity.Row.addEnds n) g)
+      k ↔
+    Grid.Complexity.Row.GridDNF n g k
+Grid.Complexity.proposition15_reduction {m : ℕ} {mode : Grid.Complexity.Mode} (f : Grid.Complexity.FunctionOn m) (k : ℕ)
+  (hm : mode ≠ Grid.Complexity.Mode.I) :
+  Grid.Complexity.Dictionary mode (Grid.Complexity.guarded f) k ↔ Grid.Complexity.DNF f k
+Grid.Complexity.proposition15_patch {m : ℕ} (f : Grid.Complexity.FunctionOn m) (k : ℕ) :
+  Grid.Complexity.Dictionary Grid.Complexity.Mode.I (Grid.Complexity.guarded f) k ↔ Grid.Complexity.ones f ≤ k
+Grid.Verifier.rectangular_verifier {ι : Type} [Fintype ι] [DecidableEq ι] {n : ι → ℤ} (hn : ∀ (i : ι), 1 ≤ n i)
+  (full : Bool) (k : ℕ) :
+  let X := Grid.screen n;
+  let m := 2 ^ X.card + k;
+  Fintype.card (Grid.Verifier.Fixed.Count X.card ⊕ Grid.Verifier.Fixed.Data X.card) ≤
+      Grid.Verifier.Fixed.witnessBound m ∧
+    (Grid.Verifier.Fixed.check X full k).snd.cost ≤ Grid.Verifier.Fixed.fixedBound m ∧
+      ∀ (b : Fin k → Bool) (f : Grid.Verifier.Address X → Bool),
+        Grid.Verifier.represents X full f (Grid.Complexity.Projection.value b) ↔
+          ∃ t w,
+            Grid.Verifier.Gate.eval (Grid.Verifier.Fixed.fill b t w f) (Grid.Verifier.Fixed.check X full k).snd = true
+Grid.Verifier.projected {s : Grid.Complexity.Projection.Shape} (full : Bool)
+  (x : Grid.Complexity.Projection.TableData s) :
+  Grid.Complexity.Projection.minimum.yes s x ↔
+    ∃ w,
+      Grid.Verifier.Gate.eval (Grid.Verifier.rowData (Grid.Complexity.Projection.insertBits s x) w)
+          (Grid.Verifier.rowVerifier (Grid.Complexity.Projection.enlarge s) full) =
+        true
+Grid.Routing.uniform15 (full : Bool) :
+  Grid.Routing.Realizes (Grid.Routing.truth Grid.Complexity.Row.GridDNF)
+    (Grid.Routing.truth fun n f k => Grid.Certificate.Dictionary (Grid.Complexity.Row.cells n) full f k)
+    (Grid.Complexity.Projection.tableCopy full) Grid.Routing.guard
+Grid.Routing.guard_runtime (s : Grid.Complexity.Projection.Shape) (full : Bool) :
+  Grid.Routing.guard.runtime Grid.Complexity.Projection.minimum s ≤
+    Grid.Routing.guard.bound * (4 * Grid.Complexity.Projection.span Grid.Complexity.Projection.minimum s)
+Grid.Routing.proposition15_hardness {R : Grid.Routing.Realization} {K : Grid.Complexity.Projection.Problem → Prop}
+  (base : Grid.Routing.Hard (fun {P Q} => Grid.Routing.chained fun {P Q} => R) K Grid.Routing.tableInput)
+  (full : Bool) : Grid.Routing.Hard (fun {P Q} => Grid.Routing.chained fun {P Q} => R) K (Grid.Routing.tableOutput full)
+Grid.Verifier.Loop.indexed_cost {d n N r k : ℕ} (h : Fin d → ℤ) (full : Bool) (b : Fin k → Bool) (f : Fin N → Bool)
+  (w : Fin r → Grid.Verifier.Loop.Slot n → Bool) :
+  (Grid.Verifier.Loop.verifyIndexed h full b f w).2 ≤
+    n * (d * (3 * d + 1)) + (7 * Grid.Verifier.Loop.work d n N N k + 1)
+Grid.Verifier.Loop.indexed_correct {d k : ℕ} {h : Fin d → ℤ} (hh : ∀ (i : Fin d), 1 ≤ h i) (full : Bool)
+  (b : Fin k → Bool) (f : Fin (2 ^ Grid.volume h) → Bool) :
+  Grid.Verifier.represents (Grid.screen h) full (Grid.Verifier.Loop.meaning hh f) (Grid.Complexity.Projection.value b) ↔
+    ∃ r ≤ 2 ^ Grid.volume h, ∃ w, (Grid.Verifier.Loop.verifyIndexed h full b f w).1 = true
+Grid.Verifier.Loop.program_size (d n N r k : ℕ) (full : Bool) :
+  (Grid.Verifier.Loop.program d n N r k full).cost = Grid.Verifier.Loop.work d n N r k
+Grid.Routing.safe_addresses {P Q : Grid.Complexity.Projection.Problem} {A : Grid.Routing.Layout P}
+  {B : Grid.Routing.Layout Q} {f : Grid.Complexity.Projection.Copy P Q} {p : Grid.Routing.Program}
+  (h : Grid.Routing.Realizes A B f p) (s : Grid.Complexity.Projection.Shape) (x : P.Data s) (raw : ℕ → Bool)
+  (hx : ∀ (i : P.Port s), raw (A.address s i) = P.bits s x i) :
+  (Q.yes (f.reduction.shape s) (f.reduction.map s x) ↔ P.yes s x) ∧
+    ∀ z < Grid.Routing.Expr.eval (Grid.Routing.env P s 0) p.length,
+      Grid.Routing.Expr.eval (Grid.Routing.env P s z) p.bit < 2 + Grid.Routing.volume P s ∧
+        ∃ j,
+          B.address (f.reduction.shape s) j = z ∧
+            Grid.Routing.output p.bit (Grid.Routing.env P s z) raw =
+              Q.bits (f.reduction.shape s) (f.reduction.map s x) j
+Grid.Routing.values {P Q : Grid.Complexity.Projection.Problem} {A : Grid.Routing.Layout P} {B : Grid.Routing.Layout Q}
+  {f : Grid.Complexity.Projection.Copy P Q} {p : Grid.Routing.Program} (h : Grid.Routing.Realizes A B f p)
+  (e : Grid.Routing.Expr) :
+  ∃ c k,
+    ∀ (s : Grid.Complexity.Projection.Shape),
+      ∀ j ≤ Grid.Routing.Expr.eval (Grid.Routing.env P s 0) p.length,
+        Grid.Routing.Expr.eval (Grid.Routing.env P s j) e + 1 ≤ c * Grid.Complexity.Projection.span P s ^ k
+Grid.Routing.append_polynomial {P Q S : Grid.Complexity.Projection.Problem} {A : Grid.Routing.Layout Q}
+  {B : Grid.Routing.Layout S} {f : Grid.Complexity.Projection.Copy Q S} {p : Grid.Routing.Program}
+  (h : Grid.Routing.Realizes A B f p) (u : Grid.Complexity.Projection.Reduction P Q)
+  (t : (s : Grid.Complexity.Projection.Shape) → Grid.Routing.task P s) (ht : Grid.Routing.PolyTime P t) :
+  Grid.Routing.PolyTime P (Grid.Routing.appendTime u t p)
+Grid.Routing.chain_transfer {P Q : Grid.Complexity.Projection.Problem} {A : Grid.Routing.Layout P}
+  {B : Grid.Routing.Layout Q} {f : Grid.Complexity.Projection.Copy P Q} {p : Grid.Routing.Program}
+  {R : Grid.Routing.Realization} {K : Grid.Complexity.Projection.Problem → Prop} (h : Grid.Routing.Realizes A B f p)
+  (hq : Grid.Routing.Hard (fun {P Q} => Grid.Routing.chained fun {P Q} => R) K A) :
+  Grid.Routing.Hard (fun {P Q} => Grid.Routing.chained fun {P Q} => R) K B
+Grid.Isolation.nonunique_iff {G : Type} [LinearOrderedAddCommGroup G] {X A B T : Finset G} (h : Grid.Valid X A B T) :
+  ¬Grid.Isolation.UniqueShortest X A B T ↔ (A = ∅ ∨ B = ∅) ∧ Grid.Isolation.Neighbours (A ∪ B) T
+Grid.Approximation.greedy {G : Type} [AddCommGroup G] [DecidableEq G] {X : Finset G} {Y : Finset (Finset G)}
+  (o : Grid.Anchor G) (hy : Y ⊆ X.powerset) (r : ℕ) :
+  (Grid.Approximation.plan o X Y r).2 ≤ 4 * (2 ^ X.card) ^ 2 ∧
+    (∃ D ⊆ Grid.subsets X, D.card ≤ r ∧ Grid.Approximation.errors X Y D = (Grid.Approximation.plan o X Y r).1) ∧
+      ∀ D ⊆ Grid.subsets X, D.card ≤ r → (Grid.Approximation.plan o X Y r).1 ≤ Grid.Approximation.errors X Y D
+Grid.Approximation.unrestrictedBound {G : Type} [AddCommGroup G] [DecidableEq G] {X : Finset G} {D : Finset (Finset G)}
+  (o : Grid.Anchor G) (hd : D ⊆ Grid.subsets X) (Y : Finset (Finset G)) :
+  Grid.Approximation.unrestricted o X Y ≤ Grid.Approximation.errors X Y D
+Grid.Approximation.unrestrictedAttained {G : Type} [AddCommGroup G] [DecidableEq G] (o : Grid.Anchor G) (X : Finset G)
+  (Y : Finset (Finset G)) :
+  ∃ D ⊆ Grid.subsets X, Grid.Approximation.errors X Y D = Grid.Approximation.unrestricted o X Y
+Grid.Row.figures_count {ι : Type} [Fintype ι] [DecidableEq ι] (i : ι) (N : ℕ) :
+  (Grid.figures (Grid.axes ι) (Grid.screen (Grid.Longitudinal.rod i N))).card = 2 ^ N
+Grid.Row.dictionaries_count {ι : Type} [Fintype ι] [DecidableEq ι] (i : ι) (N : ℕ) :
+  (Grid.Classes.dictionaries (Grid.axes ι) (Grid.screen (Grid.Longitudinal.rod i N))).card = 2 ^ 2 ^ N
+Grid.Row.patches_count {ι : Type} [Fintype ι] [DecidableEq ι] (i : ι) (N : ℕ) :
+  (Grid.patches (Grid.Longitudinal.rod i N)).card = 2 ^ (N + 2) - 2
+Grid.Row.empty_pattern {ι : Type} [Fintype ι] [DecidableEq ι] (i : ι) (N : ℕ) :
+  (insert (Grid.screen (Grid.Longitudinal.rod i N)).powerset (Grid.patches (Grid.Longitudinal.rod i N))).card =
+    2 ^ (N + 2) - 1
+Grid.Row.full_count {ι : Type} [Fintype ι] [DecidableEq ι] (i : ι) (N : ℕ) :
+  (Grid.fullSearches (Grid.screen (Grid.Longitudinal.rod i N))).card = 2 * 3 ^ N
+Grid.Row.search_count {ι : Type} [Fintype ι] [DecidableEq ι] (i : ι) (N : ℕ) :
+  (Grid.searches (Grid.screen (Grid.Longitudinal.rod i N))).card = 2 * (3 ^ (N + 1) - 2 ^ (N + 1))
+Grid.Row.search_step {ι : Type} [Fintype ι] [DecidableEq ι] (i : ι) (N : ℕ) :
+  (Grid.searches (Grid.screen (Grid.Longitudinal.rod i (N + 1)))).card =
+    2 * (Grid.searches (Grid.screen (Grid.Longitudinal.rod i N))).card +
+      (Grid.fullSearches (Grid.screen (Grid.Longitudinal.rod i (N + 1)))).card
+Grid.Row.good_count {ι : Type} [Fintype ι] [DecidableEq ι] (i : ι) (N : ℕ) :
+  (Grid.good (Grid.screen (Grid.Longitudinal.rod i N))).card = (3 ^ N + 1) / 2
+Grid.Row.figure_search_count {ι : Type} [Fintype ι] [DecidableEq ι] (i : ι) (N : ℕ) :
+  (Grid.figures (Grid.axes ι) (Grid.screen (Grid.Longitudinal.rod i N)) ∩
+        Grid.searches (Grid.screen (Grid.Longitudinal.rod i N))).card =
+    2 ^ (N - 1)
+Grid.Classes.Family.exhaustive {α : Type} [DecidableEq α] (F : Grid.Classes.Family α) {x : α} (hu : x ∈ F.U) :
+  F.flags x = (true, true, true, true, true) ∨
+    F.flags x = (true, true, false, false, false) ∨
+      F.flags x = (false, true, true, true, true) ∨
+        F.flags x = (false, true, false, true, true) ∨
+          F.flags x = (false, true, false, false, false) ∨
+            F.flags x = (false, false, true, true, true) ∨
+              F.flags x = (false, false, false, true, true) ∨
+                F.flags x = (false, false, false, false, true) ∨ F.flags x = (false, false, false, false, false)
+Grid.Classes.Family.rowCounts {α : Type} [DecidableEq α] (F : Grid.Classes.Family α) :
+  (F.having (true, true, true, true, true)).card = F.b ∧
+    (F.having (true, true, false, false, false)).card = F.V.card - F.b ∧
+      (F.having (false, true, true, true, true)).card = F.V.card - F.b ∧
+        (F.having (false, true, false, true, true)).card = F.g - F.V.card ∧
+          (F.having (false, true, false, false, false)).card = F.M.card + F.b - (F.V.card + F.g) ∧
+            (F.having (false, false, true, true, true)).card = F.I.card - F.V.card ∧
+              (F.having (false, false, false, true, true)).card = F.S.card + F.V.card - (F.g + F.I.card) ∧
+                (F.having (false, false, false, false, true)).card = F.R.card - F.S.card ∧
+                  (F.having (false, false, false, false, false)).card = F.U.card + F.g - (F.M.card + F.R.card)
+Grid.Classes.strict {ι : Type} [Fintype ι] [DecidableEq ι] {n : ι → ℤ} (hn : ∀ (i : ι), 1 ≤ n i)
+  (hx : 3 ≤ Grid.volume n) :
+  let F := Grid.Classes.rectangle hn;
+  F.V ⊂ F.M ∧ F.M ⊂ F.U ∧ F.I ⊂ F.S ∧ F.S ⊂ F.R ∧ F.R ⊂ F.U
+Grid.Examples.figure1 :
+  Grid.Examples.picture ⊆ Grid.Examples.board ∧
+    Grid.fits Grid.Examples.board (Grid.Examples.blackDots ∪ Grid.Examples.whiteDot) = Grid.Examples.places ∧
+      Grid.Examples.places.card = 6 ∧
+        Grid.Examples.hits.card = 4 ∧
+          (∀ (v : Grid.Examples.Cell),
+              v ∈ Grid.Examples.hits ↔
+                v ∈ Grid.Examples.places ∧
+                  Grid.Matches Grid.Examples.blackDots Grid.Examples.whiteDot v Grid.Examples.picture) ∧
+            Grid.Search Grid.Examples.blackDots Grid.Examples.whiteDot Grid.Examples.places Grid.Examples.picture
+Grid.Examples.figure2 : (Grid.table Grid.Examples.six {0, 2} {3} {1, 2, 3}).card = 22
+Grid.Examples.histogram :
+  [Grid.Examples.sixAt 0, Grid.Examples.sixAt 1, Grid.Examples.sixAt 2, Grid.Examples.sixAt 3, Grid.Examples.sixAt 4,
+        Grid.Examples.sixAt 5, Grid.Examples.sixAt 6] =
+      [0, 0, 3, 8, 8, 3, 0] ∧
+    Finset.image (Grid.shift {0, 2}) {1, 2, 3} = {{1, 3}, {2, 4}, {3, 5}} ∧
+      Finset.image (Grid.shift {3}) {1, 2, 3} = {{4}, {5}, {6}}
+Grid.Examples.ring_collision :
+  ∃ A u v,
+    A.card = 2 ∧
+      u ≠ v ∧ Grid.shift A u = Grid.shift A v ∧ ∀ (E : Finset (Fin 4)), Grid.Matches A ∅ u E ↔ Grid.Matches A ∅ v E
+Grid.Examples.prime01 : Grid.Isolation.Prime Grid.Examples.three (Grid.Search {1} {0} {1, 2}) Grid.Examples.alternate
+Grid.Examples.table1 :
+  {1, 3} ∈ Grid.Examples.fig ∧
+    {1, 3} ∈ Grid.Examples.patch ∧
+      {1, 3} ∈ Grid.Examples.gap ∧
+        {1, 3, 4} ∉ Grid.Examples.fig ∧
+          {1, 3, 4} ∈ Grid.Examples.patch ∧
+            {1, 3, 4} ∈ Grid.Examples.gap ∧
+              Grid.Examples.four ∉ Grid.Examples.fig ∧
+                Grid.Examples.four ∉ Grid.Examples.patch ∧
+                  Grid.Examples.four ∈ Grid.Examples.gap ∧
+                    {1, 4} ∉ Grid.Examples.fig ∧
+                      {1, 4} ∉ Grid.Examples.patch ∧
+                        {1, 4} ∉ Grid.Examples.gap ∧
+                          Grid.Examples.fig.card = 2 ∧ Grid.Examples.patch.card = 4 ∧ Grid.Examples.gap.card = 7
+Grid.Percentages.actual {s a b p k : ℕ} (hs : 2 ≤ s) (h : Grid.Percentages.Report s a b p k) :
+  let X := Grid.screen (Grid.Percentages.sq s);
+  Grid.Percentages.Rounded (Grid.good X).card (Grid.searches X).card a 100 ∧
+    Grid.Percentages.Rounded (Grid.sample X ∩ Grid.good X).card (Grid.sample X).card b k ∧
+      Grid.Percentages.Rounded (Grid.Estimates.multipleSample X ∩ Grid.good X).card
+        (Grid.Estimates.multipleSample X).card p 100
+Grid.Percentages.table3 : Grid.Percentages.Report 3 2927 2287 1160 1000
+Grid.Percentages.table4 : Grid.Percentages.Report 4 4546 1667 2828 1000
+Grid.Percentages.table8 : Grid.Percentages.Report 8 8556 1733 8213 10000
+Grid.Percentages.table16 : Grid.Percentages.Report 16 9939 7595 9924 10000000
+Grid.SmallNumbers.table23 :
+  Grid.SmallNumbers.tableCounts (Grid.Classes.rectangle Grid.SmallNumbers.pos) =
+    (32, 12, 12, 156, 2 ^ 44 - 212, 54, 376, 340, 2 ^ 64 - 2 ^ 44 - 770)
+Grid.SmallNumbers.table3 {ι : Type} [Fintype ι] [DecidableEq ι] (i : ι) :
+  Grid.SmallNumbers.tableCounts (Grid.Classes.rectangle ⋯) = (2, 2, 2, 1, 9, 10, 3, 20, 207)
+Grid.SmallNumbers.samples_23 :
+  (Grid.sample (Grid.screen Grid.SmallNumbers.twoThree) ∩ Grid.good (Grid.screen Grid.SmallNumbers.twoThree)).card =
+      23 ∧
+    (Grid.sample (Grid.screen Grid.SmallNumbers.twoThree)).card = 792
+Grid.Estimates.row_constants :
+  2 * Grid.Estimates.mu 1 = 2 / 3 ∧
+    1 - 2 * Grid.Estimates.mu 1 - Grid.Estimates.gamma 1 = 1 / 4 ∧
+      Grid.Estimates.gamma 1 = 1 / 12 ∧ Grid.Estimates.ratioFull 1 = 1 / 4
+Grid.Estimates.width_two :
+  2 * Grid.Estimates.mu 2 = 2 / 9 ∧ 1 - 2 * Grid.Estimates.mu 2 - Grid.Estimates.gamma 2 = 91 / 192

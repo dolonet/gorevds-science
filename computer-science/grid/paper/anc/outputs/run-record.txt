@@ -1,0 +1,13 @@
+Run started 2026-12-24 17:23 UTC
+Python 3.10.12 on linux
+
+PASS check_tables.py (0.9 s)
+PASS check_windows.py (2.8 s)
+PASS check_grid.py (31.6 s)
+PASS check_differences.py (5.2 s)
+PASS check_extensions.py (6.9 s)
+PASS check_wide.py (0.7 s)
+PASS verify_table.py (10.5 s)
+PASS check_dictionary_distance.py (22.7 s)
+PASS check_axes.py (3.4 s)
+All 9 checks passed in 84.8 s.
