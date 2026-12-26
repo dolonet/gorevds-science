@@ -117,7 +117,7 @@ theorem Rule.patch_singleton (p : Rule (m+2) .I)
   | none => exact (hc (by simpa [Rule.term] using he)).elim
   | some b => exact (hsx i _ he).trans (hty i _ he).symm
 
-theorem proposition15_patch (f : FunctionOn m) (k : ℕ) :
+theorem proposition17_patch (f : FunctionOn m) (k : ℕ) :
     Dictionary .I (guarded f) k ↔ ones f ≤ k := by
   classical
   rw [← ones_guarded]

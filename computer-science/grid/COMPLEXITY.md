@@ -1,10 +1,10 @@
 # Recognition and minimization in Lean
 
-For the final machine statements see [Theorem 16](Proofs/Grid/ClassificationFinal.lean) and [Proposition 17](Proofs/Grid/SingleTargets.lean). For the truth-table algorithm start with [Proposition 15](Proofs/Grid/TruthTable.lean). Intermediate accounting models below describe individual parts of the proofs.
+For the direct machine statements see [Theorem 16](Proofs/Grid/ClassificationFinal.lean) and [Proposition 17](Proofs/Grid/SingleTargets.lean). For the truth-table algorithm start with [Proposition 15](Proofs/Grid/TruthTable.lean). Intermediate accounting models below describe individual parts of the proofs.
 
 ## Truth tables and shift lists
 
-`Grid.Recognition.DFS.proposition13` combines the two scans, the candidate,
+`Grid.Recognition.DFS.proposition15_scan` combines the two scans, the candidate,
 the final comparison and the principal resource counts. The parameter
 `Grid.Complexity.Mode` selects `Grid.searches`, `Grid.fullSearches` or `Grid.patches`.
 These are exactly the three finite families used in the enumeration proofs.
@@ -55,7 +55,7 @@ quantifies over all finite seed spaces.
 
 ## Accounting for setup
 
-`Grid.Recognition.Setup.proposition13_metered` proves that the charged
+`Grid.Recognition.Setup.proposition15_metered` proves that the charged
 recognizer returns the same description and decision. Its charge is at most
 d + (100 · 6⁶ + 10)2ⁿ. Here d counts the initial side-length scan.
 The rest counts coordinate scans and traversal calls. These are different
@@ -136,7 +136,7 @@ its reduction criterion under postcomposition with the given map.
   address generation and composition. `Grid.Routing.safe_addresses`
   verifies the meaning and bounds of the flat addresses.
   `gadget_runtime` and `guard_runtime` bound the two fixed programs.
-  `proposition14_hardness` and `proposition15_hardness` transfer a base
+  `theorem16_hardness` and `proposition17_hardness` transfer a base
   hardness assumption through the composed programs.
 * [SuccinctCostRaw](Proofs/Grid/SuccinctCostRaw.lean) starts from raw literal
   lists. `Grid.SuccinctCost.figure_raw`, `dictionary_raw` and
@@ -157,7 +157,7 @@ The setup meter counts visits to explicitly bounded scan domains. It
 does not expand coordinate arithmetic, address decoding, register allocation
 or the handling of intermediate rejected candidates into machine instructions.
 Several finite choices, such as a traversal order, are noncomputable in Lean.
-The final machine reductions below give independent proofs. They compile the source problems from an arbitrary machine with the stated resource bound.
+The direct machine reductions below give independent proofs. They compile the source problems from an arbitrary machine with the stated resource bound.
 
 ## Sign bounds and the output tape
 
@@ -308,4 +308,4 @@ The word model in Proposition 15 allows fixed-cost operations on a packed screen
 
 The [binary DNF format](Proofs/Grid/BookTapeFormat.lean) lists the grid points in positive dimension and gives the terms by literal references. The [rectangle reader](Proofs/Grid/RectReaderFrame.lean) recovers the side lengths as coordinate maxima and checks that every cell occurs exactly once. The input caps count occurrences before simplification. Ill-formed strings are outside the language. The hard instances use one axis. A single machine and its constants are chosen before the input string. NP uses an accepting computation within a polynomial number of steps. For deterministic polynomial time an accepting state persists until the deadline. NL uses reachability in the bounded work region. The writers operate on actual strings and have separate polynomial-time or logarithmic-workspace specifications as required.
 
-In Appendix E, input length includes the dimension header. The upper bound prints an exact cover of the positive table rows, with a bound on the number of rules. The lower transfer applies to a row optimizer with the specified binary interface and gives an optimizer for Min-DNF with a relaxed exponent. The consequence for NP is conditional on the published implication, passed as a premise. No assumption about Min-DNF approximation is used for Proposition 17.
+In Appendix E, input length includes the dimension header. The upper bound prints a cover of all positive rows and no negative rows, with a bound on the number of rules. The lower transfer applies to a row optimizer with the specified binary interface and gives an optimizer for Min-DNF with a relaxed exponent. The consequence for NP is conditional on the published implication, passed as a premise. No assumption about Min-DNF approximation is used for Proposition 17.

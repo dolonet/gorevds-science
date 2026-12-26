@@ -7,11 +7,11 @@ namespace Grid
 open Finset
 variable {G : Type} [AddCommGroup G] [DecidableEq G] {U X : Finset G}
 
-theorem theorem5_arbitrary (o : Anchor G) (hu : U.Nonempty) :
+theorem proposition5_arbitrary (o : Anchor G) (hu : U.Nonempty) :
     IsSearch X (figure X U) ↔ (fits X U).card = 1 := by
   by_cases hh : (fits X U).Nonempty
   · obtain ⟨z,hz⟩ := hh
-    have H := theorem5 o (nonempty_shift.mpr hu) ((fits_iff hu).mp hz)
+    have H := proposition5 o (nonempty_shift.mpr hu) ((fits_iff hu).mp hz)
     rwa [figure_eq hu,fits_shift hu,shift_card] at H
   · have hf := not_nonempty_iff_eq_empty.mp hh
     rw [hf,card_empty]

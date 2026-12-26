@@ -67,12 +67,12 @@ theorem rowTable_card (f : FunctionOn n) : (rowTable f).card = ones f := by
 theorem finite_minDNF (f : FunctionOn n) (k : ℕ) (full : Bool) :
     Certificate.Dictionary (cells (n+2)) full (rowTable (guarded f)) k ↔ DNF f k := by
   rw [← cover_certificate,← cover_equiv]
-  exact proposition15_reduction f k (by cases full <;> decide)
+  exact proposition17_reduction f k (by cases full <;> decide)
 
 /-- Every patch in a cover is forced to be a full-screen patch. -/
 theorem finite_patches (f : FunctionOn n) (k : ℕ) :
     Cover (n+2) .I (rowTable (guarded f)) k ↔ (rowTable f).card ≤ k := by
-  rw [← cover_equiv,proposition15_patch,rowTable_card]
+  rw [← cover_equiv,proposition17_patch,rowTable_card]
 
 theorem fourfold_grid (n : ℕ) :
     (cells (n+2)).powerset.card = 4 * (cells n).powerset.card := by

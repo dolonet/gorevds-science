@@ -4,7 +4,7 @@
 
 A black support is a finite set of cells. [Search](Proofs/Grid/Basic.lean#L18) asks whether some allowed shift matches it. [Valid](Proofs/Grid/Basic.lean#L20) records the assumptions on the window, the prescribed black and white cells and the shifts. The [truth table](Proofs/Grid/Recovery.lean#L10) is the family of accepted supports, so counting distinct tables counts distinct functions.
 
-The numbers below refer to the article. The names of Lean declarations are stable identifiers. See the [scope of the formal proofs](README.md#scope) before citing a formal result.
+The numbers below refer to the article. Follow the links to the corresponding Lean declarations. See the [scope of the formal proofs](README.md#scope) before citing a formal result.
 
 ## Sections 2–4. Recovery and representation
 
@@ -15,7 +15,7 @@ The numbers below refer to the article. The names of Lean declarations are stabl
 | Corollary 3 | The [essential cells](Proofs/Grid/Isolation.lean#L172) are the union of the placed masks. The [placement DNF](Proofs/Grid/IsolationDNF.lean#L62) attains both [lower bounds](Proofs/Grid/IsolationDNF.lean#L197). Equality in the literal count [determines all terms](Proofs/Grid/IsolationDNF.lean#L207). |
 | Theorem 4 | For a search, [representation by whole figures](Proofs/Grid/Dictionary.lean#L41) is equivalent to the [lower-layer criterion](Proofs/Grid/Dictionary.lean#L117). On a rectangle this gives a [bounding-box test](Proofs/Grid/Boxes.lean#L123). A [failure certificate](Proofs/Grid/Failure.lean#L16) consists of the empty support or two translates with different labels. |
 | Proposition 5 | A [single whole figure](Proofs/Grid/Dictionary.lean#L161) defines a search exactly when it fits in one position. In a [minimum dictionary](Proofs/Grid/IsolationMinimum.lean#L28) there is [one representative per accepted translation class](Proofs/Grid/IsolationMinimum.lean#L23). |
-| Lemma 6 | [Separation and uniqueness](Proofs/Grid/WhiteLemma.lean) for invariant white templates. `White.Stable` permits acceptance of the empty support. The earlier `Invariant` also requires rejection of that support. |
+| Lemma 6 | [Separation and uniqueness](Proofs/Grid/WhiteLemma.lean) for invariant white templates. `White.Stable` permits acceptance of the empty support. The predicate `Invariant` also requires rejection of that support. |
 | Theorem 7 | [Full fibres and the projection formula](Proofs/Grid/RectWhiteFinal.lean) characterize all normalized white masks and start sets. The [converse](Proofs/Grid/WhiteProduct.lean) handles an arbitrary shift using residues. |
 | Theorem 8 | On a window with at least two cells, the [least boundary loss](Proofs/Grid/SharpBoundary.lean#L13) determines a [strict upper bound on the probability of representation](Proofs/Grid/SharpBoundary.lean#L46) among searches accepting a [movable figure](Proofs/Grid/Movable.lean#L11). On a rectangle the loss equals the [cross-section size](Proofs/Grid/SharpBoundary.lean#L55) perpendicular to a longest axis. |
 
@@ -48,28 +48,32 @@ The last two samples differ but contain [the same representable searches](Proofs
 
 **Theorem 16.** [ClassificationFinal](Proofs/Grid/ClassificationFinal.lean) proves `Grid.Classification.theorem16`. Expand [Statement](Proofs/Grid/ClassificationTheorem.lean) and [the completeness predicates](Proofs/Grid/ClassificationHard.lean). In all cases [Target](Proofs/Grid/RecognizeTargets.lean) ranges over three search classes, invariant functions and dictionaries. Read the [deterministic test](Proofs/Grid/PlainRun.lean) for the separate single-figure case. Membership is on arbitrary binary strings. Lower bounds require a valid row on positive and negative inputs. The two logspace compilers emit the row by local, finite-state operations.
 
-**Section 7.3, whole figures.** For a full truth table, [budgetBound](Proofs/Grid/IsolationApproximation.lean#L207) and [budgetAttained](Proofs/Grid/IsolationApproximation.lean#L223) give the minimum disagreement at any budget, including zero. The [unrestricted formula](Proofs/Grid/IsolationApproximation.lean#L244) includes the empty image. See `unrestrictedBound` and `unrestrictedAttained` immediately below it. [Grid.Approximation.greedy](Proofs/Grid/SelectionCost.lean#L20) uses repeated maximum scans and counts normalization calls, key comparisons and comparisons on stored gains. This count does not model a sorting implementation or a full machine run. The next problem changes both the rule class and the objective.
-
-**Proposition 17, machine statement.** [SingleTargets](Proofs/Grid/SingleTargets.lean) proves `Grid.SingleTape.proposition17` for both rule classes. It pairs membership in [InNP](Proofs/Grid/LanguageClock.lean) with reductions from every language in the same class. The longer path through matching and table generation establishes hardness directly. The shorter argument through Min-DNF also preserves the optimum for approximation.
-
 **Theorem 16, component proofs.** For DNF input of width at most two, the [search test](Proofs/Grid/ComplexityTwoSAT.lean#L89) and [dictionary test](Proofs/Grid/ComplexityTwoSAT.lean#L152) use a [polynomial 2-SAT solver](Proofs/Grid/ComplexitySatBound.lean#L145). For unrestricted width, see the [single-figure test](Proofs/Grid/SuccinctCostRaw.lean#L50) and the certificates for failure of [search](Proofs/Grid/SuccinctCostRaw.lean#L69) and [dictionary](Proofs/Grid/SuccinctCostRaw.lean#L57) membership. The reduction from 3-CNF unsatisfiability produces a [DNF of width at most three](Proofs/Grid/ComplexityGridSAT.lean#L66). On a row, unsatisfiability is equivalent to membership in any one of the [three search families](Proofs/Grid/ComplexityGridSAT.lean#L90). The same holds for [whole-figure dictionaries](Proofs/Grid/ComplexityGridSAT.lean#L95).
 
 The [common row test](Proofs/Grid/SignedGuard.lean) handles all five target classes, including invariance without a condition on the empty support. Its [actual output](Proofs/Grid/SignedOutput.lean) is a cleaned grid DNF. See [reachability](Proofs/Grid/SignedGraph.lean) for sign bounds (1,1), [monotone circuit value](Proofs/Grid/SignedCircuit.lean) for (2,1) and (1,2), and [3-CNF unsatisfiability](Proofs/Grid/SignedClauses.lean) for (2,2). [Record transducers](Proofs/Grid/SignedReductions.lean) have a fixed instruction table and a [bounded stack](Proofs/Grid/SignedTape.lean). See the [limits of this model](COMPLEXITY.md).
 
-The new [common comparison tests](Proofs/Grid/SignedCriteria.lean) apply to all five problems. For width two, [implication paths](Proofs/Grid/BoundedPaths.lean) handle constants outside the active window. For Horn or dual Horn constraints, [forward chaining](Proofs/Grid/SignedHorn.lean) has a [polynomial scan budget](Proofs/Grid/SignedHornWork.lean). One-sign inputs admit direct [containment checks](Proofs/Grid/SignedMonoSearch.lean) and [translation tests](Proofs/Grid/SignedMonoInvariant.lean).
+The [common comparison tests](Proofs/Grid/SignedCriteria.lean) apply to all five problems. For width two, [implication paths](Proofs/Grid/BoundedPaths.lean) handle constants outside the active window. For Horn or dual Horn constraints, [forward chaining](Proofs/Grid/SignedHorn.lean) has a [polynomial scan budget](Proofs/Grid/SignedHornWork.lean). One-sign inputs admit direct [containment checks](Proofs/Grid/SignedMonoSearch.lean) and [translation tests](Proofs/Grid/SignedMonoInvariant.lean).
+
+### Section 7.3. Whole figures
+
+For a full truth table, [budgetBound](Proofs/Grid/IsolationApproximation.lean#L207) and [budgetAttained](Proofs/Grid/IsolationApproximation.lean#L223) give the minimum disagreement at any budget, including zero. The [unrestricted formula](Proofs/Grid/IsolationApproximation.lean#L244) includes the empty image. See `unrestrictedBound` and `unrestrictedAttained` immediately below it. [Grid.Approximation.greedy](Proofs/Grid/SelectionCost.lean#L20) uses repeated maximum scans and counts normalization calls, key comparisons and comparisons on stored gains. This count does not model a sorting implementation or a full machine run. The next problem changes both the rule class and the objective.
+
+### Section 7.3. Exact agreement
+
+**Proposition 17, machine statement.** [SingleTargets](Proofs/Grid/SingleTargets.lean) proves `Grid.SingleTape.proposition17` for both rule classes. It pairs membership in [InNP](Proofs/Grid/LanguageClock.lean) with reductions from every language in the same class. The longer path through matching and table generation establishes hardness directly. The shorter argument through Min-DNF also preserves the optimum for approximation.
 
 **Proposition 17.** Adding two prescribed black endpoints gives the [row reduction from Min-DNF](Proofs/Grid/ComplexityGridMin.lean#L157). For full searches and for searches with specified shifts, the same budget works in both directions, including zero. The [certificate formula](Proofs/Grid/VerifierScreens.lean#L61) and the [indexed verifier](Proofs/Grid/VerifierUniform.lean#L85) check the dictionary against the truth table. See the [verification costs](Proofs/Grid/VerifierUniform.lean#L60) and [certificate layout](VERIFIER.md).
 
-### Earlier transfers in a block model
+### Conditional transfers in the block model
 
 Lean checks the programs for the [3-CNF reduction](Proofs/Grid/RouterUniform.lean#L75) and the [Min-DNF reduction](Proofs/Grid/RouterUniform.lean#L87), their [address bounds](Proofs/Grid/RouterComposition.lean#L8) and [polynomial composition](Proofs/Grid/RouterTransfer.lean#L20). The two hardness transfers have explicit hypotheses.
 
 | Conclusion | Premise named `base` |
 | --- | --- |
-| [`proposition14_hardness`](Proofs/Grid/RouterComposition.lean#L67) | `Hard (chained R) K clauseInput` for 3-CNF unsatisfiability |
-| [`proposition15_hardness`](Proofs/Grid/RouterComposition.lean#L72) | `Hard (chained R) K tableInput` for Min-DNF with a truth table |
+| [`theorem16_hardness`](Proofs/Grid/RouterComposition.lean#L67) | `Hard (chained R) K clauseInput` for 3-CNF unsatisfiability |
+| [`proposition17_hardness`](Proofs/Grid/RouterComposition.lean#L72) | `Hard (chained R) K tableInput` for Min-DNF with a truth table |
 
-[`Hard`](Proofs/Grid/RouterTransfer.lean#L40) quantifies over all problems in the class `K`. [`Chain`](Proofs/Grid/RouterComposition.lean#L43) allows a computation in the base model `R` followed by finitely many block programs with matching layouts. The paper uses Karp and Allender et al. for the source problems. These two transfers are independent of the final proofs. The latter construct the reductions from the underlying machines and require no simulation hypothesis for the block model. The [coverage notes](PROOFS.md) explain the scope of the NP- and coNP-completeness claims.
+[`Hard`](Proofs/Grid/RouterTransfer.lean#L40) quantifies over all problems in the class `K`. [`Chain`](Proofs/Grid/RouterComposition.lean#L43) allows a computation in the base model `R` followed by finitely many block programs with matching layouts. The paper uses Karp and Allender et al. for the source problems. The direct proofs construct the reductions from the underlying machines and require no simulation hypothesis for the block model. The [coverage notes](PROOFS.md) explain the scope of the NP- and coNP-completeness claims.
 
 ## Examples and specializations
 
@@ -81,7 +85,7 @@ Lean checks the programs for the [3-CNF reduction](Proofs/Grid/RouterUniform.lea
 
 ## Appendix D
 
-[Conditional probabilities](Proofs/Grid/WhiteProbability.lean) proves the gap and equality criterion for every permitted set of start counts with minimum w. This includes both equality to w and the lower threshold w. [Deletion of least points](Proofs/Grid/OverlapBound.lean) bounds the number of displacements with small loss. [Geometric summation](Proofs/Grid/OverlapSum.lean) and [the finite result](Proofs/Grid/OverlapFinal.lean) give the improved error estimate with factor 9. The approximation theorem in Appendix E concerns exact agreement with a variable rule count. The bounded dictionary approximation below has a different objective.
+[Conditional probabilities](Proofs/Grid/WhiteProbability.lean) proves the gap and equality criterion for every permitted set of start counts with minimum w. This includes both equality to w and the lower threshold w. [Deletion of least points](Proofs/Grid/OverlapBound.lean) bounds the number of displacements with small loss. [Geometric summation](Proofs/Grid/OverlapSum.lean) and [the finite result](Proofs/Grid/OverlapFinal.lean) give the improved error estimate with factor 9. The approximation theorem in Appendix E concerns exact agreement with a variable rule count. The [bounded dictionary problem](#section-73-whole-figures) minimizes the number of errors at a fixed budget.
 
 ## Source machines and the two targets
 
@@ -170,7 +174,7 @@ The row optimizer in [ApproxRunTransfer](Proofs/Grid/ApproxRunTransfer.lean) is 
 
 [ApproxRunMachine](Proofs/Grid/ApproxRunMachine.lean) states an executable transfer and the conditional lower bound with its external premise. [ApproxRunPrecompute](Proofs/Grid/ApproxRunPrecompute.lean) obtains the exact finite catalogue used at small arities.
 
-The [greedy algorithm](Proofs/Grid/GreedyCoverFinal.lean) covers the positive rows exactly. The [output procedure](Proofs/Grid/GreedySerialResult.lean) returns actual rule descriptions and proves that evaluating them recovers the greedy table cover. The bound compares the number of tables with the smallest possible exact cover in either class. The zero table gives the empty list. The [factor transfer](Proofs/Grid/ApproxTransferOutput.lean) removes the endpoints from a valid output, treating small arities separately. It does not prove the Khot–Saket hardness theorem or the runtime of an external approximator.
+The [greedy algorithm](Proofs/Grid/GreedyCoverFinal.lean) covers all positive rows and no negative row. Overlaps are allowed. The [output procedure](Proofs/Grid/GreedySerialResult.lean) returns actual rule descriptions and proves that evaluating them recovers the greedy table cover. The bound compares the number of tables with the smallest possible exact cover in either class. The zero table gives the empty list. The [factor transfer](Proofs/Grid/ApproxTransferOutput.lean) removes the endpoints from a valid output, treating small arities separately. It does not prove the Khot–Saket hardness theorem or the runtime of an external approximator.
 
 ## Other proofs and examples
 

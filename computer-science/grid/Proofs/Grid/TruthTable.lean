@@ -23,11 +23,11 @@ theorem proposition15 {ι : Type} [Fintype ι] [DecidableEq ι] {n : ι → ℤ}
     Fintype.card (Slots X.card (univ.filter (fun i => 2 ≤ n i)).card) ≤
       11 * X.card + 10 := by
   have hf := inside e input
-  obtain ⟨hok,he,hc⟩ := proposition13_metered hx hf m
+  obtain ⟨hok,he,hc⟩ := proposition15_metered hx hf m
   obtain ⟨hd,hl,hs⟩ := admissible hf m
   refine ⟨hok,he,hd.map_on (fun E h F k => address_inj e (hs E h) (hs F k)),?_,
     fun E h => query e input (hs E h),exact_table e input,hc,?_⟩
   · simpa only [List.length_map] using hl
-  · exact (proposition13 n m _ hf hx).2.2.2.2.2.2
+  · exact (proposition15_scan n m _ hf hx).2.2.2.2.2.2
 
 end Grid.Recognition.RandomAccess

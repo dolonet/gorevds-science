@@ -10,7 +10,7 @@ theorem cube_white_count (d : ℕ) :
       (figures (axes (Fin d)) (screen (fun _ : Fin d => 2))).card := by
   let n := fun _ : Fin d => (2 : ℤ)
   have hc : divisorCount 2 - 1 = 1 := by decide
-  rw [rectangular_white_count (by intro _; decide),theorem8_v]
+  rw [rectangular_white_count (by intro _; decide),theorem10_figures]
   apply sum_bij (fun J _ => padded n J)
   · intro J _
     apply mem_screen.mpr

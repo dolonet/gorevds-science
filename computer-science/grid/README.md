@@ -1,4 +1,4 @@
-# Binary Template Searches on Finite Grids · v16
+# Binary Template Searches on Finite Grids
 
 **Dmitrii Gorev and Alexey Dolotov** · [PDF](paper/grid.pdf) · [TeX](paper/main.tex) · [Finite checks](paper/anc/README.md) · [Statement index](STATEMENTS.md) · [Proof guide](PROOFS.md) · [Verification](#checking-the-proofs)
 
@@ -12,9 +12,9 @@ The two extreme layers suffice. The lightest accepted images give all translates
 2. [Lemma 2](Proofs/Grid/IsolationVectors.lean#L28) isolates a chosen placement by fixing the cells outside its mask. This gives both [DNF lower bounds](Proofs/Grid/IsolationDNF.lean#L197).
 3. [Theorem 4](Proofs/Grid/Dictionary.lean#L117) tests when a search rejects the empty image and is invariant under every translation that keeps the black figure in the window. The [estimates guide](ESTIMATES.md) explains why the probability of this event changes with the choice of sample.
 
-The [statement index](STATEMENTS.md) links each of the 18 numbered results to the formal statements. [MainTheorems.lean](Statements/MainTheorems.lean) lists 761 selected declarations in paper order. Their [types](audit/result-types.txt) can be read without installing Lean.
+The [statement index](STATEMENTS.md) links each of the 18 numbered results to the formal statements. [MainTheorems.lean](Statements/MainTheorems.lean) groups 761 selected declarations by topic, including supporting results. Their [types](audit/result-types.txt) can be read without installing Lean.
 
-Start with [Theorem 16](Proofs/Grid/ClassificationFinal.lean) and [Proposition 17](Proofs/Grid/SingleTargets.lean) for the complexity classification. Both upper bounds and reductions use the [machine definitions](Proofs/Grid/LanguageClock.lean). The proof constructs the reductions directly from those machines. The older block-program transfers are independent intermediate results. See the [proof guide](PROOFS.md#interpreting-complexity-statements) for how to read the models and the [statement index](STATEMENTS.md) for all 18 results.
+Start with [Theorem 16](Proofs/Grid/ClassificationFinal.lean) and [Proposition 17](Proofs/Grid/SingleTargets.lean) for the complexity classification. Both upper bounds and reductions use the [machine definitions](Proofs/Grid/LanguageClock.lean). The proof constructs the reductions directly from those machines. Separate block-program transfers assume hardness of their source problems. The direct proofs do not use those assumptions. See the [proof guide](PROOFS.md#interpreting-complexity-statements) for how to read the models and the [statement index](STATEMENTS.md) for all 18 results.
 
 ## Building the paper
 
@@ -29,7 +29,7 @@ pdflatex -no-shell-escape -halt-on-error -output-directory=build main.tex
 python3 -IB anc/run_checks.py
 ~~~
 
-Compare `build/main.pdf` with the supplied [PDF](paper/grid.pdf). The 14 Python programs check finite instances, including the table values and the candidate reduction in Appendix E. See the [program guide](paper/anc/README.md).
+Compare the page count, extracted text, figures and tables in `build/main.pdf` with the supplied [PDF](paper/grid.pdf). PDF timestamps and TeX installations can differ. The 14 Python programs check finite instances, including the table values and the candidate reduction in Appendix E. See the [program guide](paper/anc/README.md).
 
 ## Checking the proofs
 
@@ -40,7 +40,7 @@ lake exe cache get
 lake build
 ~~~
 
-The [toolchain](lean-toolchain) selects Lean 4.8.0. The [manifest](lake-manifest.json) pins mathlib and its dependencies. The default target checks the library and the 761 selected statements.
+The cache command needs a network connection. For offline use with Lean and prebuilt dependencies, see the [`--packages` option](audit/README.md). The [toolchain](lean-toolchain) selects Lean 4.8.0. The [manifest](lake-manifest.json) pins mathlib and its dependencies. The default target checks the library and the 761 selected statements.
 
 For a fresh build and [kernel replay](audit/README.md), run the following in the same directory with Python 3.10 or later. Once the dependencies are available, this command works offline and can replace `lake build`.
 
@@ -50,7 +50,7 @@ python3 -IB check.py --jobs 3
 
 ## Scope
 
-The [statement index](STATEMENTS.md) uses the numbering of the article. Names inside proof modules refer to Lean declarations. The numerals in those names are not cross-references. The formal counting functions `figures`, `patches`, `fullSearches`, `searches` and `good` correspond to $c_X,p_X,f_X,s_X,g_X$.
+The [statement index](STATEMENTS.md) uses the numbering of the article. The formal counting functions `figures`, `patches`, `fullSearches`, `searches` and `good` correspond to $c_X,p_X,f_X,s_X,g_X$.
 
 The proofs cover recovery, isolation, the dictionary and single-figure criteria, the movable-figure inequality, enumeration, asymptotic estimates, recognition and minimization.
 
@@ -59,16 +59,16 @@ The proofs cover recovery, isolation, the dictionary and single-figure criteria,
 * Proposition 17 has [certificate checkers](Proofs/Grid/BudgetVerifyComplete.lean) for explicit rectangles and compact rows. The [single-tape statements](Proofs/Grid/SingleTargets.lean) use the same definitions of NP, coNP and P for membership and for the sources of reductions. The [clocked bit-machine results](Proofs/Grid/PortFinal.lean) include the verifier, one-axis hardness, the greedy approximation and the polynomial reduction for the coNP cases. The [end-to-end budget result](Proofs/Grid/FixedMatchingResult.lean) pairs a finite certificate program with a finite reducer from each polynomially bounded nondeterministic source machine. The [fixed program](Proofs/Grid/FixedCheckVerifier.lean) uses only a finite collection of operations on lists and binary numbers after parsing. The checkers validate the input shape and consume the generated budget and table in the row case.
 * Theorem 18 counts the shortest DNFs as sets of terms, including the refinement by literal count.
 * Theorem 9 includes convergence in variable dimension and the two sharpness examples. The white-template classification and divisor sum, the overlap refinement and Appendix D are also formalized.
-* Appendix E includes the greedy approximation, a polynomial visit bound and the transfer of approximation factors. [PrunedCandidates](Proofs/Grid/PrunedCandidates.lean) proves that at most $3^n-1$ candidates suffice and that every exact-cover budget is preserved. The executable greedy algorithm and its running-time proof use full enumeration. The external inapproximability theorem remains an input. The transfer constructs a single clocked optimizer for Min-DNF.
+* Appendix E includes the greedy approximation, a polynomial visit bound and the transfer of approximation factors. [PrunedCandidates](Proofs/Grid/PrunedCandidates.lean) proves that at most $3^n-1$ candidates suffice and that the same budgets suffice for agreement on every row. Rules may overlap on positive rows. The executable greedy algorithm and its running-time proof use full enumeration. The external inapproximability theorem remains an input. The transfer constructs a single clocked optimizer for Min-DNF.
 
 The [source manifest](audit/sources.sha256) identifies the files in the accompanying audit. Verifying hashes checks file identity only. A fresh kernel replay requires the build described above.
 
-## Edition
+## Reproducing the results
 
-[Version 16](https://github.com/dolonet/gorevds-science/tree/grid-v16/computer-science/grid) pairs the article with the formal development. The [previous edition](https://github.com/gorevds/science/tree/grid-v15.3/computer-science/grid) remains available with its own numbering and proofs.
+The [proof files cited in the paper](https://github.com/dolonet/gorevds-science/tree/grid-2026-12-26/computer-science/grid) pair the TeX source with these Lean statements. Compare the SHA-256 digests below with your local copies.
 
 | File | SHA-256 |
 | --- | --- |
-| [TeX](paper/main.tex) | `44f28a537d2476912c2ffdaba89f9bb25166de55eaaa53fce1701b029f19d01d` |
-| [Lean sources](audit/sources.sha256) | `98201a8a329a16b31074a8b057828e0d01a67c3554027e2c06fd3d961351972e` |
-| [Selected statements](audit/result-types.txt) | `251ea110b95497f566b5aa46a7a3a116cd1ce68d0742618ef1c1ca07259f3a02` |
+| [TeX](paper/main.tex) | `2217d0425efbf4296e08105b9cd2eb4a557ec0e8c9f91eee55e6dbccbfb76234` |
+| [Lean sources](audit/sources.sha256) | `561bd5649db7cd3239372f74b87d3760c41f83b7318919412868f862f03b77f8` |
+| [Selected statements](audit/result-types.txt) | `d8b6aff2280edc94c3c37ecab91b5278876e6f8d0fc188bad95bdb1177a0c749` |

@@ -41,7 +41,7 @@ import Grid
 #check Grid.Criterion.check_bound
 
 -- Proposition 5. Whole figures
-#check Grid.theorem5
+#check Grid.proposition5
 #check Grid.Classes.minimum_lower
 #check Grid.Classes.minimum_attained
 #check Grid.Classes.minimum_unique
@@ -52,9 +52,9 @@ import Grid
 #check Grid.White.theorem7
 
 -- Theorem 8. Probability on arbitrary windows
-#check Grid.theorem6
+#check Grid.theorem8
 #check Grid.movable_probability
-#check Grid.theorem6_boundary
+#check Grid.theorem8_boundary
 #check Grid.boundary_box
 #check Grid.Estimates.group_probability
 #check Grid.two_start_equality
@@ -63,10 +63,10 @@ import Grid
 #check Grid.Estimates.one_cell
 
 -- Section 5.1. Enumeration on arbitrary windows
-#check Grid.proposition7_figures
-#check Grid.proposition7_search
-#check Grid.proposition7_full
-#check Grid.proposition7_good
+#check Grid.window_count_figures
+#check Grid.window_count_search
+#check Grid.window_count_full
+#check Grid.window_count_good
 
 -- Theorem 9. Prefix bound, loss tail and both bounds on the total count
 #check Grid.lossWindow_prefix
@@ -86,12 +86,12 @@ import Grid
 #check Grid.lossWhite_lattice_equiv
 
 -- Theorem 10. Rectangles and the intersections
-#check Grid.theorem8_v
-#check Grid.theorem8_i
-#check Grid.theorem8_a
-#check Grid.theorem8_r
-#check Grid.theorem8_dual
-#check Grid.theorem8_g
+#check Grid.theorem10_figures
+#check Grid.theorem10_patches
+#check Grid.theorem10_full
+#check Grid.theorem10_searches
+#check Grid.theorem10_dual
+#check Grid.theorem10_good
 #check Grid.White.rectangular_white_count
 #check Grid.Classes.universal_dictionaries
 #check Grid.Classes.card_representable_patches
@@ -101,18 +101,18 @@ import Grid
 #check Grid.Inclusion.lower_counts
 
 -- Proposition 11. Finite differences
-#check Grid.Differences.proposition9
-#check Grid.Differences.proposition9_black
+#check Grid.Differences.proposition11
+#check Grid.Differences.proposition11_black
 #check Grid.Differences.integer_black
 #check Grid.Differences.execute_spec
-#check Grid.Differences.proposition9_counts
+#check Grid.Differences.proposition11_counts
 #check Grid.Differences.arithmetic_bound
 #check Grid.Differences.slots_bound
 #check Grid.Differences.bits
 #check Grid.Differences.five_accumulators
 
 -- Theorem 12. Uniform estimates
-#check Grid.theorem10
+#check Grid.theorem12
 #check Grid.Estimates.sharp_patch_card
 #check Grid.Longitudinal.sharp_search_card
 #check Grid.Longitudinal.theorem12_actual
@@ -126,11 +126,11 @@ import Grid
 #check Grid.Longitudinal.concrete_errors
 
 -- Corollary 13. First corrections
-#check Grid.corollary11
+#check Grid.corollary13
 #check Grid.Estimates.corollary13_actual
 
 -- Corollary 14. Three samples
-#check Grid.corollary12
+#check Grid.corollary14
 #check Grid.Rectangles.samples
 #check Grid.Rectangles.conditional
 #check Grid.Rectangles.multiple_limit
@@ -163,12 +163,12 @@ import Grid
 
 -- Proposition 15. Truth tables
 #check Grid.ShiftList.Store.uninitialized
-#check Grid.Recognition.DFS.proposition13
+#check Grid.Recognition.DFS.proposition15_scan
 #check Grid.Recognition.DFS.checked_work
 #check Grid.Recognition.DFS.setup_and_scans
 #check Grid.Recognition.exact_probe
 #check Grid.Recognition.sharp_grid
-#check Grid.Recognition.Setup.proposition13_metered
+#check Grid.Recognition.Setup.proposition15_metered
 
 -- Theorem 16. DNF input
 #check Grid.Recognition.screen_DNF
@@ -185,7 +185,7 @@ import Grid
 #check Grid.Complexity.Row.finite_figureDict_unsat
 #check Grid.Routing.uniform14
 #check Grid.Routing.gadget_runtime
-#check Grid.Routing.proposition14_hardness
+#check Grid.Routing.theorem16_hardness
 
 -- Theorem 16. Signed reductions on rows
 #check Grid.Complexity.Guard.output_eq
@@ -254,13 +254,13 @@ import Grid
 
 -- Proposition 17. Minimum number of searches
 #check Grid.Complexity.Row.finite_grid_reduction
-#check Grid.Complexity.proposition15_reduction
-#check Grid.Complexity.proposition15_patch
+#check Grid.Complexity.proposition17_reduction
+#check Grid.Complexity.proposition17_patch
 #check Grid.Verifier.rectangular_verifier
 #check Grid.Verifier.projected
 #check Grid.Routing.uniform15
 #check Grid.Routing.guard_runtime
-#check Grid.Routing.proposition15_hardness
+#check Grid.Routing.proposition17_hardness
 #check Grid.Verifier.Loop.indexed_cost
 #check Grid.Verifier.Loop.indexed_correct
 #check Grid.Verifier.Loop.program_size
@@ -297,12 +297,12 @@ import Grid
 #check Grid.Examples.prime01
 #check Grid.Examples.table1
 #check Grid.Percentages.actual
-#check Grid.Percentages.table3
-#check Grid.Percentages.table4
-#check Grid.Percentages.table8
-#check Grid.Percentages.table16
-#check Grid.SmallNumbers.table23
-#check Grid.SmallNumbers.table3
+#check Grid.Percentages.squareSide3
+#check Grid.Percentages.squareSide4
+#check Grid.Percentages.squareSide8
+#check Grid.Percentages.squareSide16
+#check Grid.SmallNumbers.twoByThreeCounts
+#check Grid.SmallNumbers.threeCellCounts
 #check Grid.SmallNumbers.samples_23
 #check Grid.Estimates.row_constants
 #check Grid.Estimates.width_two
@@ -796,7 +796,7 @@ import Grid
 #check Grid.Examples.parity
 #check Grid.Examples.parity_stable
 #check Grid.Examples.endpoints
-#check Grid.theorem5_arbitrary
+#check Grid.proposition5_arbitrary
 #check Grid.Examples.two_minima
 #check Grid.Examples.near_square
 #check Grid.Recognition.RandomAccess.exact_table

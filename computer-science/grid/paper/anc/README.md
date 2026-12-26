@@ -1,6 +1,18 @@
-# Binary Template Searches on Finite Grids · v16
+# Binary Template Searches on Finite Grids
 
-These programs accompany the paper by Dmitrii Gorev and Alexey Dolotov. They require CPython 3.10 or later with the standard library and assertions enabled. Keep the directory containing these programs next to the file `main.tex` as in the source archive. No network connection is needed.
+The paper is by Dmitrii Gorev and Alexey Dolotov. From the directory containing [main.tex](../main.tex), run the following to build the paper and check the examples.
+
+~~~sh
+mkdir -p build
+for pass in 1 2 3; do
+  pdflatex -no-shell-escape -halt-on-error -output-directory=build main.tex || exit 1
+done
+python3 -IB anc/run_checks.py
+~~~
+
+Both figures and the bibliography are in the TeX file. The PDF build requires pdfLaTeX with Latin Modern and TikZ. For formal verification follow the [Lean instructions](../../README.md#checking-the-proofs).
+
+The Python checks require CPython 3.10 or later with the standard library and assertions enabled. Keep the directory containing these programs next to the file `main.tex` as in the source archive. No network connection is needed.
 
 ## Formal proofs
 

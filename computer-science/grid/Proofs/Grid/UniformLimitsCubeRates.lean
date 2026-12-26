@@ -110,7 +110,7 @@ theorem cube_numerator_bound (d : ℕ) :
   have he : num d = ∑ h ∈ r, f h := by
     unfold num c gx
     change ((good (screen n)).card:ℚ)/3^volume n-((spanningBlack n:ℕ):ℚ)/3^volume n = _
-    rw [theorem8_g,← add_sum_erase _ _ (full d),Nat.cast_add,add_div,add_sub_cancel_left,
+    rw [theorem10_good,← add_sum_erase _ _ (full d),Nat.cast_add,add_div,add_sub_cancel_left,
       Nat.cast_sum,sum_div]
   have hsingle : (∑ h ∈ s, f h) ≤ S := by
     dsimp only [s]

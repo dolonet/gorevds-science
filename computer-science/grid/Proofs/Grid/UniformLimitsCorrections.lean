@@ -41,7 +41,7 @@ theorem corollary13_actual (hn : ∀ j, 1 ≤ n j) (l : Fin d) (hl : ∀ j, n j 
   have he : e ≤ volume n := (exponent_range hN).2.trans (by
     rw [← area_volume n l]
     exact Nat.mul_le_mul_right _ hN)
-  obtain ⟨hgood,hpart⟩ := Grid.corollary11 hn l hl hN ht
+  obtain ⟨hgood,hpart⟩ := Grid.corollary13 hn l hl hN ht
   change (∀ y : ℚ, (counts n).a ≤ y → y ≤ (counts n).r →
     |1-(counts n).g/y-2*activeFaceSum n beta| ≤ (errG d + 2*d) * rho e) ∧
     |((counts n).r-(counts n).a)/(counts n).r - 2*activeFaceSum n (1/3)| ≤

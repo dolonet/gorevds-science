@@ -32,7 +32,7 @@ theorem guard_best (T : Truth) (full : Bool) :
   rw [Row.guarded_optimum_eq]
   have equiv (k : ℕ) : Complexity.Dictionary (mode full) (guardTable T).meaning k ↔ DNF T.meaning k := by
     rw [hh]
-    exact proposition15_reduction T.meaning k hn
+    exact proposition17_reduction T.meaning k hn
   exact ⟨(equiv _).mpr (Row.dnfOpt_feasible _),fun k hk => Row.dnfOpt_minimal ((equiv k).mp hk)⟩
 
 def inputCharge (L : ℕ) := 8*(L+1)^2

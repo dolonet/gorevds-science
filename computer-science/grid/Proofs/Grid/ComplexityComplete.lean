@@ -45,7 +45,7 @@ theorem checked_work (hf : ∀ F ∈ f, F ⊆ X) (hb : execBuffers X f = some (L
   exact ⟨hl,hh,visits_bound hf A B T,
     by simpa [visit] using peak_bound A B T none X.toList ∅ T,mask_entries hg.1⟩
 
-theorem proposition13 {ι : Type} [Fintype ι] [DecidableEq ι] (n : ι → ℤ)
+theorem proposition15_scan {ι : Type} [Fintype ι] [DecidableEq ι] (n : ι → ℤ)
     (mode : Complexity.Mode) (g : Finset (Finset (ι → ℤ))) (hg : ∀ E ∈ g, E ⊆ screen n)
     (hx : (screen n).Nonempty) :
     let X := screen n

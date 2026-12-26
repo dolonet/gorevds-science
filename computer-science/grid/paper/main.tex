@@ -10,7 +10,7 @@
 \definecolor{mist}{HTML}{F3F7F6}
 \definecolor{gold}{HTML}{934917}
 \usepackage[unicode,hidelinks]{hyperref}
-\hypersetup{pdftitle={Binary Template Searches on Finite Grids (v16)},pdfsubject={Version 16},
+\hypersetup{pdftitle={Binary Template Searches on Finite Grids},
  pdfauthor={Dmitrii Gorev and Alexey Dolotov},
  pdfkeywords={Boolean functions, template matching, translation invariance, enumeration}}
 \setlength{\emergencystretch}{1.8em}
@@ -28,13 +28,7 @@
 \renewcommand{\textfraction}{.12}
 \title{Binary Template Searches on Finite Grids}
 \author{Dmitrii Gorev \and Alexey Dolotov\\{\small Yandex}}
-\date{\small v16}
-\makeatletter
-\newcommand{\gridfoot}{\hfil\small\thepage\hfil\llap{\small v16}}
-\def\ps@plain{\let\@mkboth\@gobbletwo\let\@oddhead\@empty\let\@evenhead\@empty
-  \let\@oddfoot\gridfoot\let\@evenfoot\gridfoot}
-\makeatother
-\pagestyle{plain}
+\date{}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -44,7 +38,7 @@ A dictionary accepts exactly the translates of listed nonempty black figures. A 
 
 For a uniformly chosen search, the probability of admitting a dictionary tends to one exactly when the minimum number of cells lost under a nonzero translation of the window tends to infinity. On an \(N\times N\) square, condition on accepting at least one placement of a nonempty figure that fits in two or more positions. The probability is then asymptotic to \(2^{-N-1}\). Condition instead on allowing at least two template positions. The probability tends to one on squares and to zero on binary cubes of growing dimension. On these cubes the conditional probability of translation invariance tends to \(1/2\).
 
-Given a DNF on an explicitly listed rectangular grid, recognizing a search and testing translation invariance are both NL-complete for width at most two and coNP-complete for width at most three, even on a row. Lean~4 proofs accompany all 18 numbered results.
+Given a DNF on an explicitly listed rectangular grid, recognizing a search and testing translation invariance are both NL-complete for at most two literals per term and coNP-complete for at most three, even on a row. Lean~4 proofs accompany all 18 numbered results.
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
@@ -55,16 +49,16 @@ A template fixes some cell colours and leaves the rest free. We allow any nonemp
 
 A function is \emph{translation invariant} if moving the entire black support anywhere it fits leaves the answer unchanged. A dictionary lists nonempty figures and accepts precisely their translates. Thus a function admits a dictionary exactly when it is invariant and rejects the empty image. Searching everywhere for a white cell is invariant but accepts the empty image. If the template prescribes a black cell, the lightest accepted images alone determine invariance (Theorem~\ref{thm:dictionary}). For templates prescribing only white cells on a rectangle, we characterize all invariant searches by their masks and allowed positions (Theorem~\ref{thm:white}).
 
+\Needspace{10\baselineskip}
 Among distinct search functions on a \(16\times16\) square, \(99.39\%\) admit a dictionary. Restrict the sample to searches that accept at least one placement of a \emph{movable} figure, a nonempty black support that fits in at least two positions. The proportion drops to \(0.0007595\%\). Restrict it instead to searches allowing at least two \emph{template} positions and the proportion is \(99.24\%\) (Table~\ref{table:2}).
 
-\Needspace{5\baselineskip}
-The same searches admit a dictionary in both samples. For these searches the prescribed black figure is nonempty and every position where it fits is allowed. Every accepted figure contains a copy of it, so a movable figure is accepted exactly when the template has multiple allowed positions. Other searches may test just one position of a movable figure. On \(N\times N\) squares the two proportions are asymptotic to \(2^{-N-1}\) and \(1\), respectively. Corollary~\ref{thm:samples} treats rectangles even in growing dimension.
+The same searches admit a dictionary in both samples. For these searches the prescribed black figure is nonempty and every position where it fits is allowed. Every accepted figure contains a copy of it, so a movable figure is accepted exactly when the template has multiple allowed positions. For a search in the first sample alone, allow \(101\) only at the first start on four cells. It accepts \(1010\) but rejects its translate \(0101\). Allowing both starts puts the search in both samples and restores invariance. On \(N\times N\) squares the two proportions are asymptotic to \(2^{-N-1}\) and \(1\), respectively. Corollary~\ref{thm:samples} treats rectangles even in growing dimension.
 
 For an arbitrary window \(X\) with at least two cells, let \(b(X)\) be the minimum number of cells lost under a nonzero translation. Along a sequence of windows, the proportion of all searches admitting a dictionary tends to one exactly when \(b(X)\to\infty\) (Theorem~\ref{thm:loss}). Among searches accepting a movable figure, the proportion is less than \(1/(1+2^{b(X)+1})\) (Theorem~\ref{thm:movable}).
 
 Among searches with at least two allowed template positions on \(X\), the probability of invariance exceeds that of admitting a dictionary by at most \(1/2\). Equality holds precisely when every nonzero translate of the window meets it in at most one cell (Appendix~\ref{app:gap}).
 
-When the function is given by a disjunctive normal form (DNF), its extreme layers can be read from the terms. The cost of recognizing a search then depends on the number of literals of each sign permitted in a term. The same classification holds for testing translation invariance (Theorem~\ref{thm:recognition}).
+When the function is given by a disjunctive normal form (DNF), its extreme layers can be read from the terms. The cost of recognizing a search depends on the width of a term or, if we bound the signs separately, on the two bounds. For example, allowing at most two literals in total gives an NL-complete problem. Allowing at most two of each sign gives a coNP-complete problem. The same classification holds for testing translation invariance (Theorem~\ref{thm:recognition}).
 
 Section~\ref{sec:rules} returns to the search for \(01\) to illustrate two optimization problems. Given a truth table and a bound on the number of figures, we minimize the number of dictionary errors by sorting translation classes. If we require exact agreement and minimize the number of template searches instead, the problem is NP-hard even on a row.
 
@@ -185,7 +179,7 @@ Suppose first that both colours occur in the template. Sort \(\mathcal L(f)\) an
 
 The case \(A=\varnothing\) is detected by \(w_{\min}=0\), and \(B=\varnothing\) by \(w_{\max}=n\). In either case pair the empty set with each member of the other family. Since \(D\) is nonempty, \(W=\max(|\mathcal L|,|\mathcal H|)\) in all cases. Thus \((P,T)\) is unique. \end{proof}
 
-For example, for \(1{*}10\) on six cells, where the asterisk leaves one cell free, the lightest accepted images have black pairs at \((1,3)\), \((2,4)\) and \((3,5)\). The heaviest each have one white cell, at \(4\), \(5\) or \(6\). Pairing the lists in order recovers all three placements (Figure~\ref{figure:2}).
+Search for \(1{*}10\) on six cells at all three fitting positions. The asterisk leaves one cell free. The lightest accepted images have black pairs at \((1,3)\), \((2,4)\) and \((3,5)\). The heaviest each have one white cell, at \(4\), \(5\) or \(6\). Pairing the lists in order recovers all three placements (Figure~\ref{figure:2}). If we allow only starts \(1\) and \(3\), the middle entry disappears from each list and the two remaining pairs recover the same template.
 
 \paragraph{Recovery without sorting.} Put \(\alpha=\ell(\bigcup\mathcal L\cup\bigcup\mathcal H)\). For either family \(\mathcal E\) with nonempty members put \(\alpha_{\mathcal E}=\ell(\bigcup\mathcal E)\). Each \(E\in\mathcal E\) gives its own shift
 \[
@@ -267,7 +261,7 @@ Indeed \(\alpha=\ell(T)\) by normalization, and for \(\mathcal E=\mathcal L\) we
 \draw[teal!75,->,line width=.55pt] (245,68.5) -- (272,68.5);
 \node at (410,68.5) {$3$};
 \end{tikzpicture}
-\caption{Recovering \(1{*}10\) from the extreme layers. The template occurs in 22 of the 64 words of length six. Each row pairs the black cells of a lightest word with the white cell of a heaviest word. Subtracting \(v\) gives \(A=\{0,2\}\) and \(B=\{3\}\) in every row.}\label{figure:2}
+\caption{Recovery with all three starts allowed for \(1{*}10\). The template occurs in 22 of the 64 words of length six. Each row pairs the black cells of a lightest word with the white cell of a heaviest word. Subtracting \(v\) gives \(A=\{0,2\}\) and \(B=\{3\}\) in every row.}\label{figure:2}
 \end{figure}
 
 \Needspace{4\baselineskip}
@@ -373,13 +367,15 @@ Here \(v_J\) denotes the projection onto \(J\), and \(S\) is a nonempty subset o
 \end{theorem}
 
 \begin{proof}
+We first determine the form of \(T\) from the unit steps. We then construct an invariant search with this \(T\) and use Lemma~\ref{lem:white} to identify the mask.
+
 For an invariant search put \(p_i=n_i-u(B)_i\), so \(T\subseteq\prod_i[p_i]\). Fix an axis \(i\) and abbreviate \(p=p_i\). For \(z=e_i\) in \eqref{eq:white}, either \(w_i=1\) or the placement at \(w\) misses the first face. In the latter case equal cardinalities give \(B+w=B+v+e_i\), hence \(w=v+e_i\). Taking \(v_i\) maximal forces some \(w_i=1\). Similarly the negative step at a minimum forces some \(w_i=p\). For a unit axis both assertions are automatic.
 
-Suppose \(p<n_i\). Let \(a\) be the least positive coordinate of \(B\) on this axis. If \(w_i=1\) in the positive step, the layer of \(B+w\) at \(1+a\) must come from the layer of \(B\) at \(a-v_i\). By minimality of \(a\) this forces \(v_i=a\). At \(v_i=p\) the step necessarily uses \(w_i=1\), so \(a=p\). The same step takes every positive layer index \(j\) of \(B\) to another layer index \(j-p\). All indices are therefore multiples of \(p\), including \(n_i-p\), and \(p\mid n_i\).
+Suppose \(p<n_i\). Let \(a\) be the least positive coordinate of \(B\) on this axis. If \(w_i=1\) in the positive step, the layer of \(B+w\) at \(1+a\) lies beyond the entering face and must come from \(B+v+e_i\). Thus \(a-v_i\) is a coordinate of \(B\) between \(0\) and \(a-1\). By minimality of \(a\) it is zero, so \(v_i=a\). At \(v_i=p\) the step necessarily uses \(w_i=1\), so \(a=p\). The same step takes every positive layer index \(j\) of \(B\) to another layer index \(j-p\). All indices are therefore multiples of \(p\), including \(n_i-p\), and \(p\mid n_i\).
 
 For \(v_i<p\) the positive step now forces \(v+e_i\in T\). Reflecting this axis replaces each offset \(b_i\) by \(n_i-p-b_i\) and each start \(v_i\) by \(p+1-v_i\). The two highest occupied layers, \(n_i-p\) and \(n_i-2p\), differ by \(p\), so the reflected mask again has least positive coordinate \(p\). Its positive step gives \(v-e_i\in T\) for \(v_i>1\). Thus every nonempty fibre of \(T\) along this axis is all of \([p]\). Applying this on all axes outside \(J\) gives the asserted form of \(T\), and the extreme coordinates already proved give the face condition on \(S\).
 
-Conversely, for this \(T\) and the displayed product mask, a positive unit step on an axis outside \(J\) advances \(v_i\) by one, returning to \(1\) after \(p_i\) and keeping all other coordinates fixed. In the latter case only the first face needs to be supplied by \(X\setminus(X+e_i)\). On an axis in \(J\) choose any placement on the first face. Negative steps work from the other end. This verifies \eqref{eq:white}. The uniqueness in Lemma~\ref{lem:white} shows that the original mask must equal this product mask.
+For any \(T\) of the stated form, take the displayed product mask \(B_*\). A positive unit step on an axis outside \(J\) advances \(v_i\) by one, returning to \(1\) after \(p_i\) and keeping all other coordinates fixed. In the latter case only the first face needs to be supplied by \(X\setminus(X+e_i)\). On an axis in \(J\) choose any placement on the first face. Negative steps work from the other end. This verifies \eqref{eq:white}. Both \(B_*\) and the original mask \(B\) thus give invariant searches with the same \(T\). Lemma~\ref{lem:white} forces \(B=B_*\).
 \end{proof}
 
 On a row of six cells, for example, \(p=2\) gives the two placements \(\{1,3,5\}\) and \(\{2,4,6\}\). A black support is accepted if it lies entirely in one parity class. For \(p=6\) the mask is a single white cell, and any allowed set of positions containing both endpoints works.
@@ -428,7 +424,7 @@ For instance, take \(C_0=\{0,2\}\) on four cells. Both positions fit. Allowing b
 
 The two samples have exactly the same representable members. Indeed, for nonempty \(C_0\) representation forces \(S=U\), hence \(W=L\). Thus every search in \(\mathcal M\) with \(W=1\) fails the criterion. Even when the template prescribes only white, such a search fails translation invariance. Moving a singleton from a free cell to a prescribed white cell changes the answer.
 
-\paragraph{Exact fractions on rectangles.} Write \(s_X=|\mathcal S|\) and \(g_X=|\mathcal S\cap\mathcal I_0|\). Let \(g_{X,1}\) count labellings of \(X\) by black, white and free with black on every face. These are precisely the representable searches with \(W=1\), since their prescribed black figure spans the entire grid. Outside \(\mathcal M\) the only other search accepts just the empty image. Indeed, with no black requirement any free cell gives an accepted singleton. The \(3^n-1\) searches with \(W=1\) correspond to all assignments of black, white or free to the \(n\) cells except the all-free assignment. The three proportions in Table~\ref{table:2} are therefore \[
+\paragraph{Exact fractions on rectangles.} Write \(s_X=|\mathcal S|\) and \(g_X=|\mathcal S\cap\mathcal I_0|\). Let \(g_{X,1}\) count labellings of \(X\) by black, white and free with at least one black cell on each face. These are precisely the representable searches with \(W=1\), since their prescribed black figure spans the entire grid. Outside \(\mathcal M\) the only other search accepts just the empty image. Indeed, with no black requirement any free cell gives an accepted singleton. The \(3^n-1\) searches with \(W=1\) correspond to all assignments of black, white or free to the \(n\) cells except the all-free assignment. The three proportions in Table~\ref{table:2} are therefore \[
  \frac{g_X}{s_X},\qquad
  \frac{g_X-g_{X,1}}{s_X-g_{X,1}-1},\qquad
  \frac{g_X-g_{X,1}}{s_X-3^n+1}.
@@ -743,7 +739,7 @@ The extreme layers supply a candidate description. To recognize a search we must
 \subsection{Truth tables}
 
 \begin{proposition}[Recognition from a truth table]\label{thm:truth}
-Given the side lengths of the rectangular grid \(X\) and the \(2^n\) bits of a truth table, we can decide membership in \(\mathcal S\) and recover the normalized description of a member, with shifts and offsets encoded by cell indices, in \(O(d+2^n)\) word operations with \(O(n)\) auxiliary words. With random access we read each bit at most once. The bounds also hold for \(\mathcal F\) and \(\mathcal P\).
+Given the side lengths of the rectangular grid \(X\) and the \(2^n\) bits of a truth table, we can decide membership in \(\mathcal S\) and recover the normalized description of a member, with shifts and offsets encoded by cell indices, in \(O(d+2^n)\) word operations with \(O(n)\) auxiliary words. We use a random-access machine with \(\Theta(n+\log(d+1))\)-bit words and read each table bit at most once. The bounds also hold for \(\mathcal F\) and \(\mathcal P\).
 
 A randomized test chooses a deterministic decision tree from a finite distribution with arbitrary probabilities. For each membership problem, the minimum worst-case expected number of probes with error at most \(\varepsilon\) on every input is \((1-2\varepsilon)2^n\), for \(0\le\varepsilon<1/2\).
 \end{proposition}
@@ -846,7 +842,7 @@ We leave open whether the minimum number of full rectangular patch searches can 
 
 \Needspace{8\baselineskip}
 \paragraph{Verification.}
-The ancillary files and the \href{https://github.com/dolonet/gorevds-science/tree/grid-v16/computer-science/grid}{\texttt{grid-v16} repository snapshot} contain Lean~4 proofs of all 18 numbered results and the dictionary error formulas in Section~\ref{sec:rules}. For Proposition~\ref{thm:differences} the bounds concern arithmetic operations and storage. For Proposition~\ref{thm:truth} the formalization counts scans, traversal steps, word slots and probes. It aligns the two extreme families by their origins instead of sorting them. The formal proofs of Theorem~\ref{thm:recognition} and Proposition~\ref{thm:minimization} use explicit machines on binary inputs. The statement index describes the models and links to the proofs. For Appendix~\ref{app:approx}, Lean verifies the smaller candidate list separately from the running time of the full enumeration. The hardness transfer takes the theorem of Khot and Saket as an external premise.
+Lean~4 proofs accompany all 18 numbered results and the dictionary error formulas in Section~\ref{sec:rules}. Start with \texttt{anc/README.md} in the source archive or the \href{https://github.com/dolonet/gorevds-science/tree/grid-2026-12-26/computer-science/grid}{online verification guide}. For Proposition~\ref{thm:differences} the bounds concern arithmetic operations and storage. For Proposition~\ref{thm:truth} the formalization counts scans, traversal steps, word slots and probes. It aligns the two extreme families by their origins instead of sorting them. The formal proofs of Theorem~\ref{thm:recognition} and Proposition~\ref{thm:minimization} use explicit machines on binary inputs. The statement index describes the models and links to the proofs. For Appendix~\ref{app:approx}, Lean verifies the smaller candidate list separately from the running time of the full enumeration. The hardness transfer takes the theorem of Khot and Saket as an external premise.
 
 \nopagebreak[3]\paragraph{Use of generative AI.} We used generative AI to develop proofs, seek counterexamples, write verification code and draft and revise the paper.
 
@@ -924,7 +920,7 @@ The ancillary files and the \href{https://github.com/dolonet/gorevds-science/tre
 
 \paragraph{Validating a shift list.} The extra \(O(dW)\) operations in Section~\ref{sec:invariance} suffice on a RAM with an uninitialized array \(J\) of \(n\) words. Check each shift's coordinates and compute its index \(j\) in the product of feasible intervals. Keep the indices already encountered in a list \(L\). Reject a duplicate exactly when \(1\le J[j]\le |L|\) and \(L[J[j]]=j\). Otherwise append \(j\) and set \(J[j]=|L|\). The second test makes clearing \(J\) unnecessary.
 
-\begin{proof}[Proof of Proposition~\ref{thm:truth}] We use a random-access machine with words of \(\Theta(n+\log(d+1))\) bits. Each word operation and each probe of a single table bit costs one unit. Number the cells in lexicographic order and use the \(n\) bits of a support as its table address. The order of the probes depends on the answers.
+\begin{proof}[Proof of Proposition~\ref{thm:truth}] Each word operation and each probe of a single table bit costs one unit. Number the cells in lexicographic order and use the \(n\) bits of a support as its table address. The order of the probes depends on the answers.
 
 \emph{Finding the extreme layers.} Read layers in order of increasing weight. Stop after completing the first layer containing a one. If none exists, reject. Let \(p\) be this first weight and store the accepted supports there. Next read layers from weight \(n\) down to \(p+1\), again stopping after the first layer containing a one. Write \(q\) for its weight. If no such layer exists, take \(q=p\) and reuse the stored supports. The accepted supports at \(p\) and the complements of those at \(q\) give \(\mathcal L(f)\)~and~\(\mathcal H(f)\). Reject as soon as either list exceeds \(n\) members, since the position of one prescribed cell determines the shift and hence \(W\le n\).
 
@@ -973,6 +969,7 @@ For \(m=1\) we have \(D=\{\mathbf0\}\). The graph is complete and every subset o
 
 For the enumeration of acyclic digraphs by number of arcs, see Gessel \cite{dag}.
 
+\clearpage
 \section{Estimates for rectangular windows}\label{app:est}
 \subsection{Uniform bounds}
 
@@ -1030,6 +1027,7 @@ Replacing \(3^n\) by \(s_X\) in the second fraction costs \(O_d(3^{-2t})\). In t
 
 \paragraph{Dependence on dimension.} On \([2]^d\), Corollary~\ref{thm:samples} gives \((s_X-3^n+1)/3^n\sim 2\beta^n\). The lower-face count gives \(1-f_X/3^n\le d3^{-n/2}=o(\beta^n)\). Hence the fraction of partial searches is asymptotic to \(2\beta^n\), larger than \(2d3^{-n/2}\) by an unbounded factor.
 
+\clearpage
 \section{Two consequences of the largest overlap}\label{app:gap}
 Write \(r=n-b(X)\) for the largest number of cells shared by \(X\) and a nonzero translate. It controls the largest possible difference between the two conditional probabilities and sharpens the unconditional estimate of Theorem~\ref{thm:loss}.
 
@@ -1056,6 +1054,7 @@ Average with weights \((1-\beta)\beta^j\). The first two moments of \(j\) are \(
  1-g_X/s_X\le\bigl[(n/r)(20b/3+24)+4\bigr]\beta^b.
 \]
 For \(b\ge12\) this is at most \(9(bn/r)\beta^b\). For \(1\le b\le11\) the latter exceeds one since \(b\beta^b\ge11\beta^{11}>1/9\).
+\clearpage
 \section{Approximating the number of searches}\label{app:approx}
 In Proposition~\ref{thm:minimization} we may allow more than the minimum number of rules while still requiring every answer to be correct. Write \(L=2^n\) for the table size. The input length also includes the side lengths, even on axes of length one.
 
@@ -1066,7 +1065,7 @@ Apply greedy set cover \cite{Chvatal}, returning the empty list for the zero fun
 \paragraph{A smaller candidate list.}
 We can keep at most one rule per ternary labelling with a nonempty mask, hence at most \(3^n-1\) candidates. Call a feasible shift safe if its individual placement accepts only positive rows. For \(\mathcal S\), take all safe shifts together and discard the labelling if none is safe. Every shift in an admissible rule is safe, so this single rule covers at least the same rows and introduces no errors. For \(\mathcal F\), keep the full search only if every feasible shift is safe.
 
-Replacing each rule in an exact cover and removing duplicates never increases its size. Conversely, every retained rule was available in the original problem. Thus the minimum is unchanged and the same greedy bound applies. The smaller list can be built directly by checking each placement against the table.
+The rules may overlap. For instance, on two cells allow one rule to test only the first cell for black and a second rule to test only the second cell. These two single-position searches overlap on \(11\) and their union realizes OR. Replacing each rule in a cover of all positive rows and removing duplicates never increases the size of the cover. Conversely, every retained rule was available in the original problem. Thus the minimum is unchanged and the same greedy bound applies. The smaller list can be built directly by checking each placement against the table.
 
 \paragraph{Conditional lower bound.} On the row constructed in Proposition~\ref{thm:minimization}, fixing the endpoints yields exactly one DNF term per rule in any feasible solution. Hence a deterministic polynomial-time factor \(n^{1-\varepsilon}\) for either class would give a factor
 \[
