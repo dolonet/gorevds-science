@@ -2,7 +2,7 @@ import Grid.IsolationCountsSweep
 import Grid.Enumeration
 
 /-!
-# Proposition 9 with the precise masks and counts of Theorem 8
+# Proposition 11 with the precise masks and counts of Theorem 10
 
 The transforms operate on integer arrays. Conversion from nonnegative
 lengths to the signed coordinates of the screen does not change any mask.

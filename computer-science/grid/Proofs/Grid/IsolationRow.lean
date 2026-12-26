@@ -2,7 +2,7 @@ import Grid.IsolationIntersections
 import Grid.IsolationLong
 
 /-!
-# Appendix B. Exact row counts
+# Section 5.2. Exact row counts
 
 A row can have any number of extra unit axes. The variable N in this
 file denotes its diameter, so the number of cells is N+1.

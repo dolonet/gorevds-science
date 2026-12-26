@@ -1,7 +1,7 @@
 import Grid.IsolationLongWeights
 
 /-!
-# Theorem 10. Patches and searches
+# Theorem 12. Patches and searches
 
 The exact transverse remainders are sums of the nonnegative weights of
 shortened cross-sections. All bounds hold for any selected axis of length

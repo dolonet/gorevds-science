@@ -1,6 +1,6 @@
 import Grid.Uniform
 
-/-! The two errors in Theorem 10 are cardinalities of subfamilies
+/-! The two errors in Theorem 12 are cardinalities of subfamilies
 of distinct functions after undoing the normalization. -/
 namespace Grid.Longitudinal
 open Finset

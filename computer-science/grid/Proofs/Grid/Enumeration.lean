@@ -1,7 +1,7 @@
 import Grid.Boxes
 import Grid.Dual
 
-/-! Theorem 8. Count normalized masks of exact sides. A nonempty mask
+/-! Theorem 10. Count normalized masks of exact sides. A nonempty mask
 with s occupied cells admits (c - 1)^s choices of nonempty labels. -/
 namespace Grid
 open Finset

@@ -4,7 +4,7 @@ import Grid.IsolationRow
 import Grid.EstimatesSampleCounts
 
 /-!
-# Appendix B and Section 4. Reproducible small exact counts
+# Sections 4 and 5. Reproducible small exact counts
 
 Fix the order of two differences so that their values reduce entirely by
 arithmetic. All computations here use the kernel's ordinary reduction.

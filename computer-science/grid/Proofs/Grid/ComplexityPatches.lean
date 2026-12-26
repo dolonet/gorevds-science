@@ -1,7 +1,7 @@
 import Grid.ComplexityGuard
 
 /-!
-# Appendix A. Certificate length and the patch case
+# Section 7.3. Certificate length and the patch case
 
 The cardinal bound uses *all* assignments. Certificates are indexed by
 exactly their number of rules. No padding assumption is needed.

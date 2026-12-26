@@ -6,7 +6,7 @@ import Grid.ComplexityShiftList
 /-!
 # Appendix A. Recognition by a capped scan and survivor tests
 
-This module imports all Appendix A results. The following statements join
+This module imports the component scan results. The following statements join
 the two scans, the candidate and the interior verification. Traces are
 mathematical observations. A consumer of the streamed ranks retains only
 the hits of the current rank, up to the cap.

@@ -1,7 +1,7 @@
 import Grid.Complexity
 
 /-!
-# Appendix A. Proposition 15
+# Section 7.3. Proposition 17
 
 Reduction from Min-DNF on explicit truth tables. Both directions preserve the
 threshold, including k = 0 and zero interior variables. No restriction is

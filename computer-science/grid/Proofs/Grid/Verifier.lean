@@ -1,7 +1,7 @@
 import Grid.VerifierFormula
 
 /-!
-# Appendix A, Proposition 15. Checking a dictionary witness
+# Section 7.3, Proposition 17. Checking a dictionary witness
 
 The fixed-screen, fixed-length Boolean formula has arbitrary data bits
 for the whole truth table, binary budget and witness. Formula size counts

@@ -1,7 +1,7 @@
 import Grid.EstimatesSampleCounts
 import Grid.EstimatesPartial
 
-/-! # Corollary 12. Bounds on the common numerator from actual searches -/
+/-! # Corollary 14. Bounds on the common numerator from actual searches -/
 
 namespace Grid.Estimates
 open Finset

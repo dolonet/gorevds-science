@@ -1,6 +1,6 @@
 import Grid.Black
 
-/-! Theorem 6 as a strict inequality of cardinalities, without division.
+/-! Theorem 8 as a strict inequality of cardinalities, without division.
 All samples below are sets of distinct truth tables. -/
 namespace Grid
 open Finset

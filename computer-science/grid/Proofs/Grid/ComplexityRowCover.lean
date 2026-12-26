@@ -1,6 +1,6 @@
 import Grid.ComplexityRowRule
 
-/-! # Appendix A. Finite-grid dictionary budgets on a row -/
+/-! # Section 7.3. Finite-grid dictionary budgets on a row -/
 namespace Grid.Complexity.Row
 open Finset
 variable {n : ℕ} {mode : Mode}

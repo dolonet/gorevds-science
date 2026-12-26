@@ -2,7 +2,7 @@ import Grid.ComplexitySpace
 import Grid.ComplexityClauseCopy
 
 /-!
-# Appendix A. The finite recognition theorem and the two reduction families
+# Section 7 and Appendix A. The finite recognition theorem and the two reduction families
 
 This entry point includes the online recognizer, the row-to-grid equivalences,
 the reductions and the polynomial tests. Operation counts refer to the
